@@ -743,6 +743,143 @@ export function calcularIndemnizacionRapidaBodega(
   };
 }
 
+export function calcularIndemnizacionRapidaViña(
+  sueldoComputable,
+  fechaInicio,
+  fechaFin,
+) {
+  if (typeof sueldoComputable !== "number") {
+    throw new TypeError("El sueldo debe ser un número.");
+  }
+  if (!Number.isFinite(sueldoComputable) || sueldoComputable <= 0) {
+    throw new RangeError("El sueldo debe ser un número positivo y finito.");
+  }
+
+  const MILISEGUNDOS_POR_DIA = 24 * 60 * 60 * 1000;
+
+  const crearFechaUTC = (anio, mes, dia) => {
+    const fecha = new Date(0);
+    fecha.setUTCHours(0, 0, 0, 0);
+    fecha.setUTCFullYear(anio, mes, dia);
+    return fecha;
+  };
+
+  const validarFecha = (fecha, nombre) => {
+    if (typeof fecha !== "string") {
+      throw new TypeError(`${nombre} debe ser una fecha con formato AAAA-MM-DD.`);
+    }
+
+    const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+    if (!partes) {
+      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+    }
+
+    const [, anio, mes, dia] = partes.map(Number);
+    const fechaValidada = crearFechaUTC(anio, mes - 1, dia);
+
+    if (
+      fechaValidada.getUTCFullYear() !== anio ||
+      fechaValidada.getUTCMonth() !== mes - 1 ||
+      fechaValidada.getUTCDate() !== dia
+    ) {
+      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+    }
+
+    return { anio, mes, dia, fecha: fechaValidada };
+  };
+
+  const ingreso = validarFecha(fechaInicio, "La fecha de inicio");
+  const egreso = validarFecha(fechaFin, "La fecha de fin");
+
+  if (ingreso.fecha > egreso.fecha) {
+    throw new RangeError("La fecha de inicio no puede ser posterior a la fecha de fin.");
+  }
+
+  const diasTrabajados =
+    Math.floor((egreso.fecha - ingreso.fecha) / MILISEGUNDOS_POR_DIA) + 1;
+  const añosTrabajados = calcularAños(diasTrabajados);
+  const indemnizacionAntiguedad = calcularAntiguedadIndem(
+    añosTrabajados,
+    sueldoComputable,
+  );
+
+  const primerMesSemestre = egreso.mes <= 6 ? 0 : 6;
+  const fechaInicioSemestre = crearFechaUTC(
+    egreso.anio,
+    primerMesSemestre,
+    1,
+  );
+  const fechaFinSemestre = crearFechaUTC(
+    egreso.anio,
+    primerMesSemestre + 6,
+    0,
+  );
+  const diasTrabajadosSemestre =
+    Math.floor(
+      (egreso.fecha - fechaInicioSemestre) / MILISEGUNDOS_POR_DIA,
+    ) + 1;
+  const diasTotalesSemestre =
+    Math.floor(
+      (fechaFinSemestre - fechaInicioSemestre) / MILISEGUNDOS_POR_DIA,
+    ) + 1;
+  const SACaguinaldo =
+    (sueldoComputable / 2) * (diasTrabajadosSemestre / diasTotalesSemestre);
+
+  const fechaInicioAnio = crearFechaUTC(egreso.anio, 0, 1);
+  const fechaFinAnio = crearFechaUTC(egreso.anio, 11, 31);
+  const diasTrabajadosDelAnio =
+    Math.floor((egreso.fecha - fechaInicioAnio) / MILISEGUNDOS_POR_DIA) + 1;
+  const diasDelAnio =
+    Math.floor((fechaFinAnio - fechaInicioAnio) / MILISEGUNDOS_POR_DIA) + 1;
+  const diasVacacionesPorAntiguedad = vacacionesSegunAntiguedad(
+    añosTrabajados,
+  );
+  const vacacionesProp = vacacionesProporcionales(
+    diasVacacionesPorAntiguedad,
+    sueldoComputable,
+    diasTrabajadosDelAnio,
+    diasDelAnio,
+  );
+  const SACvacaciones = vacacionesSAC(vacacionesProp);
+
+  const fechaFinMes = crearFechaUTC(egreso.anio, egreso.mes, 0);
+  const diasRestantesDelMes = Math.max(
+    0,
+    Math.floor((fechaFinMes - egreso.fecha) / MILISEGUNDOS_POR_DIA),
+  );
+  const intMesDespido =
+    diasRestantesDelMes * (sueldoComputable / 30);
+  const intMesDespidoSAC = integracionMesDespidoSAC(intMesDespido);
+
+  const preaviso = 0;
+  const preavisoSAC = 0;
+  const vacacionesDeuda = 0;
+  const vacacionesDeudaSAC = 0;
+  const total =
+    indemnizacionAntiguedad +
+    SACaguinaldo +
+    vacacionesProp +
+    SACvacaciones +
+    intMesDespido +
+    intMesDespidoSAC;
+
+  return {
+    diasTrabajados,
+    añosTrabajados,
+    indemnizacionAntiguedad,
+    SACaguinaldo,
+    vacacionesProp,
+    SACvacaciones,
+    intMesDespido,
+    intMesDespidoSAC,
+    preaviso,
+    preavisoSAC,
+    vacacionesDeuda,
+    vacacionesDeudaSAC,
+    total,
+  };
+}
+
 export function totalConCausaOrenuncia(
   diasTrabajadosDelMes,
   SACsemestre,
@@ -763,16 +900,97 @@ export function totalConCausaOrenuncia(
 
 //---------------------Conversion a dolar, real y chilenos-------------------------------------------------
 
-export async function cotizacionDolar() {
-  try {
-    const respuesta = await fetch("https://dolarapi.com/v1/dolares/blue");
-    const datos = await respuesta.json();
+const CLAVES_COTIZACIONES = {
+  dolarBlue: "sueldoBodega.cotizaciones.v1.dolarBlue",
+  real: "sueldoBodega.cotizaciones.v1.real",
+  pesoChileno: "sueldoBodega.cotizaciones.v1.pesoChileno",
+};
 
-    return datos.venta;
-  } catch (error) {
-    console.error("Error al obtener la cotización del dólar:", error);
+function esValorCotizacionValido(valor) {
+  return typeof valor === "number" && Number.isFinite(valor) && valor > 0;
+}
+
+function leerCotizacionGuardada(clave) {
+  try {
+    const almacenamiento = globalThis.localStorage;
+    if (!almacenamiento) return null;
+
+    const contenido = almacenamiento.getItem(clave);
+    if (typeof contenido !== "string") return null;
+
+    const cotizacion = JSON.parse(contenido);
+    const fechaActualizacionValida =
+      cotizacion?.fechaActualizacion === null ||
+      (typeof cotizacion?.fechaActualizacion === "string" &&
+        cotizacion.fechaActualizacion.length > 0);
+
+    if (
+      !cotizacion ||
+      typeof cotizacion !== "object" ||
+      cotizacion.version !== 1 ||
+      !esValorCotizacionValido(cotizacion.venta) ||
+      !fechaActualizacionValida ||
+      typeof cotizacion.fechaAlmacenamiento !== "string" ||
+      !Number.isFinite(Date.parse(cotizacion.fechaAlmacenamiento))
+    ) {
+      return null;
+    }
+
+    return cotizacion.venta;
+  } catch {
     return null;
   }
+}
+
+function guardarCotizacion(clave, venta, fechaActualizacion) {
+  try {
+    const almacenamiento = globalThis.localStorage;
+    if (!almacenamiento) return;
+
+    almacenamiento.setItem(
+      clave,
+      JSON.stringify({
+        version: 1,
+        venta,
+        fechaActualizacion:
+          typeof fechaActualizacion === "string" &&
+          fechaActualizacion.length > 0
+            ? fechaActualizacion
+            : null,
+        fechaAlmacenamiento: new Date().toISOString(),
+      }),
+    );
+  } catch {
+    // La cotización de red sigue siendo utilizable aunque falle el almacenamiento.
+  }
+}
+
+async function obtenerCotizacion(url, clave, nombre) {
+  try {
+    const respuesta = await fetch(url);
+    if (!respuesta.ok) {
+      throw new Error(`La API respondió con HTTP ${respuesta.status}.`);
+    }
+
+    const datos = await respuesta.json();
+    if (!esValorCotizacionValido(datos?.venta)) {
+      throw new Error("La API devolvió una cotización inválida.");
+    }
+
+    guardarCotizacion(clave, datos.venta, datos.fechaActualizacion);
+    return datos.venta;
+  } catch (error) {
+    console.error(`Error al obtener la cotización de ${nombre}:`, error);
+    return leerCotizacionGuardada(clave);
+  }
+}
+
+export async function cotizacionDolar() {
+  return obtenerCotizacion(
+    "https://dolarapi.com/v1/dolares/blue",
+    CLAVES_COTIZACIONES.dolarBlue,
+    "dólar",
+  );
 }
 
 export function convertirPesosADolares(montoEnPesos, cotizacionDolar) {
@@ -784,15 +1002,11 @@ export function convertirPesosADolares(montoEnPesos, cotizacionDolar) {
 }
 
 export async function cotizacionReal() {
-  try {
-    const respuesta = await fetch("https://dolarapi.com/v1/cotizaciones/brl");
-    const datos = await respuesta.json();
-
-    return datos.venta;
-  } catch (error) {
-    console.error("Error al obtener la cotización del real:", error);
-    return null;
-  }
+  return obtenerCotizacion(
+    "https://dolarapi.com/v1/cotizaciones/brl",
+    CLAVES_COTIZACIONES.real,
+    "real",
+  );
 }
 
 export function convertirPesosAReales(montoEnPesos, cotizacionReal) {
@@ -804,15 +1018,11 @@ export function convertirPesosAReales(montoEnPesos, cotizacionReal) {
 }
 
 export async function cotizacionChileno() {
-  try {
-    const respuesta = await fetch("https://dolarapi.com/v1/cotizaciones/clp");
-    const datos = await respuesta.json();
-
-    return datos.venta;
-  } catch (error) {
-    console.error("Error al obtener la cotización del peso chileno:", error);
-    return null;
-  }
+  return obtenerCotizacion(
+    "https://dolarapi.com/v1/cotizaciones/clp",
+    CLAVES_COTIZACIONES.pesoChileno,
+    "peso chileno",
+  );
 }
 
 export function convertirAchilenos(montoEnPesos, cotizacionChileno) {

@@ -222,8 +222,9 @@
             transform="translate(0,0)"
             fill="rgb(254,254,254)"
             d="M 1156.17 774.421 C 1160.22 772.925 1164.7 774.999 1166.18 779.047 C 1167.66 783.095 1165.57 787.574 1161.51 789.036 C 1157.48 790.49 1153.04 788.412 1151.57 784.388 C 1150.1 780.364 1152.16 775.909 1156.17 774.421 z"
-          /></svg
-      ></a>
+          />
+        </svg>
+      </a>
 
       <nav class="nav">
         <button class="btn-menu" id="menu">
@@ -1056,8 +1057,9 @@
           <line x1="12" y1="15" x2="12" y2="15"></line>
 
           <line x1="16" y1="14" x2="16" y2="14"></line>
-          <line x1="16" y1="17" x2="16" y2="17"></line></svg
-        ><span class="modo-texto">Indemnizacion</span></a
+          <line x1="16" y1="17" x2="16" y2="17"></line>
+        </svg>
+        <span class="modo-texto">Indemnizacion</span></a
       >
       <a href="index.html#feriados" class="a-nav-inferior">
         <svg
@@ -1135,16 +1137,12 @@
 
     <script>
       window.html2pdfReady = new Promise((resolve) => {
-        window.addEventListener(
-          "html2pdf-ready",
-          () => resolve(true),
-          { once: true },
-        );
-        window.addEventListener(
-          "html2pdf-error",
-          () => resolve(false),
-          { once: true },
-        );
+        window.addEventListener("html2pdf-ready", () => resolve(true), {
+          once: true,
+        });
+        window.addEventListener("html2pdf-error", () => resolve(false), {
+          once: true,
+        });
       });
     </script>
     <script

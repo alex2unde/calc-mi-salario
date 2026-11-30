@@ -125,6 +125,14 @@ formularioSug.addEventListener("submit", async (event) => {
   }
 });
 
+function formatearConversionDisponible(valor, locale, opciones) {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) {
+    return "No disponible";
+  }
+
+  return valor.toLocaleString(locale, opciones);
+}
+
 async function controladorIndemnizacion() {
   const divResultado = document.getElementById("resultadoIndemnizacion");
 
@@ -354,15 +362,15 @@ async function controladorIndemnizacion() {
         </div>
         <div class="div-conversion">
           <div class="resultEnMonedas no-pdf numeroDolares">
-            <span>${totalEnDolaresSC.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+            <span>${formatearConversionDisponible(totalEnDolaresSC, "en-US", { style: "currency", currency: "USD" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-eeuu.svg" alt="Bandera de Estados Unidos">
           </div>
           <div class="resultEnMonedas no-pdf numeroReal">
-            <span>${totalEnRealesSC.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+            <span>${formatearConversionDisponible(totalEnRealesSC, "pt-BR", { style: "currency", currency: "BRL" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-brasil.svg" alt="Bandera de Brasil">
           </div>
           <div class="resultEnMonedas no-pdf numeroChileno">
-            <span>${totalEnChilenosSC.toLocaleString("es-CL", { style: "currency", currency: "CLP" })}</span>
+            <span>${formatearConversionDisponible(totalEnChilenosSC, "es-CL", { style: "currency", currency: "CLP" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-chile.svg" alt="Bandera de Chile">
           </div>
         </div>
@@ -382,15 +390,15 @@ async function controladorIndemnizacion() {
         </div>
         <div class="div-conversion">
           <div class="resultEnMonedas no-pdf numeroDolares">
-            <span>${totalEnDolaresCC.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+            <span>${formatearConversionDisponible(totalEnDolaresCC, "en-US", { style: "currency", currency: "USD" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-eeuu.svg" alt="Bandera de Estados Unidos">
           </div>
           <div class="resultEnMonedas no-pdf numeroReal">
-            <span>${totalEnRealesCC.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+            <span>${formatearConversionDisponible(totalEnRealesCC, "pt-BR", { style: "currency", currency: "BRL" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-brasil.svg" alt="Bandera de Brasil">
           </div>
           <div class="resultEnMonedas no-pdf numeroChileno">
-            <span>${totalEnChilenosCC.toLocaleString("es-CL", { style: "currency", currency: "CLP" })}</span>
+            <span>${formatearConversionDisponible(totalEnChilenosCC, "es-CL", { style: "currency", currency: "CLP" })}</span>
             <img class="bandera-conversion" src="assets/imagenes/bandera-chile.svg" alt="Bandera de Chile">
           </div>
         </div>

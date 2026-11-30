@@ -1,5 +1,6 @@
 import { montarNavegacionInferior } from "./navegacion-compartida.js";
 import { registrarDescargaPDF } from "./pdf-compartido.js";
+import { crearTarjetaIndemnizacionRapida } from "./componentes/indemnizacion-rapida.js";
 import {
   valorHora,
   DIVISOR_JORNALERO,
@@ -31,6 +32,7 @@ import {
   convertirPesosAReales,
   cotizacionChileno,
   convertirAchilenos,
+  calcularIndemnizacionRapidaViña,
 } from "./modelo.js";
 
 montarNavegacionInferior();
@@ -312,6 +314,14 @@ async function controladorPrincipalViña() {
   };
 }
 
+function formatearConversionDisponible(valor, locale, opciones) {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) {
+    return "No disponible";
+  }
+
+  return valor.toLocaleString(locale, opciones);
+}
+
 function imprimirviña(resultado) {
   const divVistaResultado = document.getElementById("resultado");
 
@@ -444,15 +454,15 @@ ${
 
       <div class="div-conversion">
         <div class="resultEnMonedas no-pdf numeroDolares">
-          <span>${totalEnDolares.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+          <span>${formatearConversionDisponible(totalEnDolares, "en-US", { style: "currency", currency: "USD" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-eeuu.svg" alt="Bandera de Estados Unidos">
         </div>
         <div class="resultEnMonedas no-pdf numeroReal">
-          <span>${totalEnReales.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+          <span>${formatearConversionDisponible(totalEnReales, "pt-BR", { style: "currency", currency: "BRL" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-brasil.svg" alt="Bandera de Brasil">
         </div>
         <div class="resultEnMonedas no-pdf numeroChileno">
-          <span>${totalEnChilenos.toLocaleString("es-CL", { style: "currency", currency: "CLP" })}</span>
+          <span>${formatearConversionDisponible(totalEnChilenos, "es-CL", { style: "currency", currency: "CLP" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-chile.svg" alt="Bandera de Chile">
         </div>
 
@@ -463,10 +473,109 @@ ${
         </div>`;
 }
 
+let ultimoResultadoSalarialValido = null;
+let ultimoSueldoComputable = null;
+
+function fechaActualLocal() {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+function esFechaISOValida(fecha) {
+  if (typeof fecha !== "string") {
+    return false;
+  }
+
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+  if (!partes) {
+    return false;
+  }
+
+  const [, anio, mes, dia] = partes.map(Number);
+  const fechaValidada = new Date(0);
+  fechaValidada.setUTCHours(0, 0, 0, 0);
+  fechaValidada.setUTCFullYear(anio, mes - 1, dia);
+
+  return (
+    fechaValidada.getUTCFullYear() === anio &&
+    fechaValidada.getUTCMonth() === mes - 1 &&
+    fechaValidada.getUTCDate() === dia
+  );
+}
+
+function guardarResultadoSalarialValido(resultado) {
+  if (
+    !resultado ||
+    !Number.isFinite(resultado.sumatoria) ||
+    !Number.isFinite(resultado.valorFinalHorasExtra50) ||
+    !Number.isFinite(resultado.valorFinalHorasExtra100)
+  ) {
+    return false;
+  }
+
+  const sueldoComputable =
+    resultado.sumatoria -
+    resultado.valorFinalHorasExtra50 -
+    resultado.valorFinalHorasExtra100;
+
+  if (!Number.isFinite(sueldoComputable)) {
+    return false;
+  }
+
+  ultimoResultadoSalarialValido = resultado;
+  ultimoSueldoComputable = sueldoComputable;
+  return true;
+}
+
+// La futura interfaz enviará la fecha de ingreso sin recalcular el sueldo.
+function actualizarIndemnizacionRapidaViña(fechaInicio) {
+  if (
+    !ultimoResultadoSalarialValido ||
+    !esFechaISOValida(fechaInicio)
+  ) {
+    return null;
+  }
+
+  const fechaFin = fechaActualLocal();
+  if (fechaInicio > fechaFin) {
+    return null;
+  }
+
+  if (
+    typeof ultimoSueldoComputable !== "number" ||
+    !Number.isFinite(ultimoSueldoComputable) ||
+    ultimoSueldoComputable <= 0
+  ) {
+    return null;
+  }
+
+  try {
+    return calcularIndemnizacionRapidaViña(
+      ultimoSueldoComputable,
+      fechaInicio,
+      fechaFin,
+    );
+  } catch (error) {
+    console.error("No se pudo calcular la indemnización rápida de Viña:", error);
+    return null;
+  }
+}
+
+const tarjetaIndemnizacionRapidaViña = crearTarjetaIndemnizacionRapida({
+  contenedor: document.getElementById("indemnizacionRapidaMount"),
+  calcular: actualizarIndemnizacionRapidaViña,
+  urlCalculadoraTradicional: "indemnizacion-viña.html",
+  idPrefix: "vina-indemnizacion-rapida",
+});
+
 //boton para calcular
 const formulario = document.getElementById("formulario");
 formulario.addEventListener("submit", async (event) => {
   event.preventDefault(); //asi no se recarga la pagina al presionar el boton.
   const resultado = await controladorPrincipalViña();
+  guardarResultadoSalarialValido(resultado);
   imprimirviña(resultado);
+  tarjetaIndemnizacionRapidaViña.mostrar();
 });

@@ -370,6 +370,11 @@ body {
   max-height: calc(100vh - 120px);
   max-height: calc(100dvh - 120px);
   overflow-y: auto;
+
+  gap: 20px;
+  display: grid;
+  justify-items: center;
+  grid-auto-flow: row;
 }
 .card-bodega {
   display: flex;
@@ -1206,6 +1211,24 @@ hr {
 /* cuadro de resultado */
 .resumen {
   width: 400px;
+}
+.indemnizacion-rapida {
+  background-color: var(--fondo-resultado);
+  border: var(--borde-form) 2px solid;
+  border-radius: 10px;
+  box-shadow: #000000 0px 0px 10px;
+  box-sizing: border-box;
+  color: var(--color-texto);
+  margin-top: 16px;
+  max-width: 400px;
+  padding: 20px;
+  width: 100%;
+}
+.indemnizacion-rapida__fecha {
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 10px;
+  width: 100%;
 }
 #resultado {
   position: relative;
@@ -3149,7 +3172,7 @@ summary ::hover {
     box-shadow: 10px 8px 15px rgba(0, 0, 0, 0.3);
   }
 
-  #opcionesIndemnizacionRapida {
+  .indemnizacion-rapida__opciones {
     display: flex;
     margin-bottom: 10px;
     gap: 10px;

@@ -1,5 +1,6 @@
 import { montarNavegacionInferior } from "./navegacion-compartida.js";
 import { registrarDescargaPDF } from "./pdf-compartido.js";
+import { crearTarjetaIndemnizacionRapida } from "./componentes/indemnizacion-rapida.js";
 import {
   calculoBaseJornal,
   diaDelJornal,
@@ -397,6 +398,14 @@ async function controladorPrincipal() {
   };
 }
 
+function formatearConversionDisponible(valor, locale, opciones) {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) {
+    return "No disponible";
+  }
+
+  return valor.toLocaleString(locale, opciones);
+}
+
 function imprimirResultado(resultado) {
   const divResultado = document.getElementById("resultado");
   const {
@@ -544,15 +553,15 @@ function imprimirResultado(resultado) {
 
       <div class="div-conversion">
         <div class="resultEnMonedas no-pdf numeroDolares">
-          <span>${totalEnDolares.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+          <span>${formatearConversionDisponible(totalEnDolares, "en-US", { style: "currency", currency: "USD" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-eeuu.svg" alt="Bandera de Estados Unidos">
         </div>
         <div class="resultEnMonedas no-pdf numeroReal">
-          <span>${totalEnReales.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+          <span>${formatearConversionDisponible(totalEnReales, "pt-BR", { style: "currency", currency: "BRL" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-brasil.svg" alt="Bandera de Brasil">
         </div>
         <div class="resultEnMonedas no-pdf numeroChileno">
-          <span>${totalEnChilenos.toLocaleString("es-CL", { style: "currency", currency: "CLP" })}</span>
+          <span>${formatearConversionDisponible(totalEnChilenos, "es-CL", { style: "currency", currency: "CLP" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-chile.svg" alt="Bandera de Chile">
         </div>
       </div>
@@ -670,15 +679,15 @@ function imprimirResultado(resultado) {
 
       <div class="div-conversion">
         <div class="resultEnMonedas no-pdf numeroDolares">
-          <span>${totalEnDolares.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+          <span>${formatearConversionDisponible(totalEnDolares, "en-US", { style: "currency", currency: "USD" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-eeuu.svg" alt="Bandera de Estados Unidos">
         </div>
         <div class="resultEnMonedas no-pdf numeroReal">
-          <span>${totalEnReales.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+          <span>${formatearConversionDisponible(totalEnReales, "pt-BR", { style: "currency", currency: "BRL" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-brasil.svg" alt="Bandera de Brasil">
         </div>
         <div class="resultEnMonedas no-pdf numeroChileno">
-          <span>${totalEnChilenos.toLocaleString("es-CL", { style: "currency", currency: "CLP" })}</span>
+          <span>${formatearConversionDisponible(totalEnChilenos, "es-CL", { style: "currency", currency: "CLP" })}</span>
           <img class="bandera-conversion" src="assets/imagenes/bandera-chile.svg" alt="Bandera de Chile">
         </div>
       </div>
@@ -692,21 +701,7 @@ function imprimirResultado(resultado) {
   }
 }
 
-const seccionIndemnizacionRapida = document.getElementById(
-  "indemnizacionRapida",
-);
-const formularioIndemnizacionRapida = document.getElementById(
-  "formularioIndemnizacionRapida",
-);
-const fechaIngresoRapida = document.getElementById("fechaIngresoRapida");
-const errorIndemnizacionRapida = document.getElementById(
-  "errorIndemnizacionRapida",
-);
-const resultadoIndemnizacionRapida = document.getElementById(
-  "resultadoIndemnizacionRapida",
-);
 let ultimoResultadoSalarial = null;
-let calcularIndemnizacionSeleccionado = false;
 
 function obtenerSueldoComputable(resultado) {
   if (resultado.tipoDeOperario === "temporario") {
@@ -723,97 +718,26 @@ function obtenerSueldoComputable(resultado) {
   return resultado.totalHaberes;
 }
 
-function fechaActualLocal() {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
-function formatoMoneda(valor) {
-  return `$${valor.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-function limpiarResultadoIndemnizacionRapida() {
-  errorIndemnizacionRapida.textContent = "";
-  resultadoIndemnizacionRapida.hidden = true;
-  resultadoIndemnizacionRapida.replaceChildren();
-}
-
-function actualizarIndemnizacionRapida() {
-  limpiarResultadoIndemnizacionRapida();
-
-  const fechaInicio = fechaIngresoRapida.value;
-  if (!fechaInicio) {
-    return;
-  }
-
-  const fechaFin = fechaActualLocal();
-  if (fechaInicio > fechaFin) {
-    errorIndemnizacionRapida.textContent =
-      "La fecha de ingreso no puede ser posterior a la fecha actual.";
-    return;
-  }
-  if (!fechaIngresoRapida.validity.valid) {
-    errorIndemnizacionRapida.textContent =
-      "Ingresá una fecha de ingreso válida.";
-    return;
-  }
-
+function calcularIndemnizacionBodega(fechaInicio, fechaFin) {
   try {
     const mayorSueldo = obtenerSueldoComputable(ultimoResultadoSalarial);
-    const calculo = calcularIndemnizacionRapidaBodega(
+    return calcularIndemnizacionRapidaBodega(
       mayorSueldo,
       fechaInicio,
       fechaFin,
     );
-
-    resultadoIndemnizacionRapida.innerHTML = `
-      <h4 class="h4-total">Total estimado</h4>
-      <p class="resultadoFinal">${formatoMoneda(calculo.total)}</p>
-      <details>
-        <summary>Ver desglose de conceptos</summary>
-        <div class="resultado1"><span>Indemnización por antigüedad:</span><span>${formatoMoneda(calculo.indemnizacionAntiguedad)}</span></div>
-        <div class="resultado1"><span>Aguinaldo proporcional:</span><span>${formatoMoneda(calculo.SACaguinaldo)}</span></div>
-        <div class="resultado1"><span>Vacaciones proporcionales:</span><span>${formatoMoneda(calculo.vacacionesProp)}</span></div>
-        <div class="resultado1"><span>SAC de vacaciones:</span><span>${formatoMoneda(calculo.SACvacaciones)}</span></div>
-        <div class="resultado1"><span>Integración del mes de despido:</span><span>${formatoMoneda(calculo.intMesDespido)}</span></div>
-        <div class="resultado1"><span>SAC de integración:</span><span>${formatoMoneda(calculo.intMesDespidoSAC)}</span></div>
-      </details>
-      <small>Estimación orientativa basada en el sueldo actual. El importe puede diferir de la indemnización que corresponda según el historial salarial y las circunstancias de la relación laboral.</small>
-      <p><a href="indemnizacion.html">Realizar un cálculo más detallado</a></p>
-    `;
-    resultadoIndemnizacionRapida.hidden = false;
   } catch (error) {
     console.error("No se pudo calcular la indemnización rápida:", error);
-    errorIndemnizacionRapida.textContent =
-      "No se pudo calcular la estimación. Revisá la fecha y volvé a intentar.";
+    throw error;
   }
 }
 
-document
-  .getElementById("calcularIndemnizacionSi")
-  .addEventListener("click", () => {
-    calcularIndemnizacionSeleccionado = true;
-    formularioIndemnizacionRapida.hidden = false;
-    fechaIngresoRapida.max = fechaActualLocal();
-    fechaIngresoRapida.focus();
-    actualizarIndemnizacionRapida();
-  });
-
-document
-  .getElementById("calcularIndemnizacionNo")
-  .addEventListener("click", () => {
-    calcularIndemnizacionSeleccionado = false;
-    formularioIndemnizacionRapida.hidden = true;
-    seccionIndemnizacionRapida.hidden = true;
-    limpiarResultadoIndemnizacionRapida();
-  });
-
-fechaIngresoRapida.addEventListener("input", actualizarIndemnizacionRapida);
+const tarjetaIndemnizacionRapida = crearTarjetaIndemnizacionRapida({
+  contenedor: document.getElementById("indemnizacionRapidaMount"),
+  calcular: calcularIndemnizacionBodega,
+  urlCalculadoraTradicional: "indemnizacion.html",
+  idPrefix: "bodega-indemnizacion-rapida",
+});
 
 //boton para calcular
 const formulario = document.getElementById("formulario");
@@ -822,11 +746,7 @@ formulario.addEventListener("submit", async (event) => {
   const resultado = await controladorPrincipal();
   imprimirResultado(resultado);
   ultimoResultadoSalarial = resultado;
-  fechaIngresoRapida.max = fechaActualLocal();
-  seccionIndemnizacionRapida.hidden = false;
-  if (calcularIndemnizacionSeleccionado) {
-    actualizarIndemnizacionRapida();
-  }
+  tarjetaIndemnizacionRapida.mostrar();
 });
 
 registrarDescargaPDF();
