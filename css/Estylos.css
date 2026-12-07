@@ -168,7 +168,6 @@ body {
   height: 100px;
   width: auto;
   border-radius: 10px;
-  margin-left: 35px;
 }
 .btn-menu {
   display: none;
@@ -466,7 +465,6 @@ body {
   font-size: 1.3rem;
   grid-row: 1;
   justify-self: start;
-  margin: 20px 0px 0px;
   z-index: 1900;
   box-shadow: #00000096 0px 4px 10px;
   background-color: #ffffff;
@@ -972,6 +970,15 @@ hr {
   width: 50%;
 }
 
+#cantidadHectareas,
+#aniosAgricolasCompletosAnteriores,
+#fechaCese,
+#causalFinalizacion {
+  color: var(--color-texto);
+  font-size: 1rem;
+  background-color: var(--fondo-informacion-legal);
+}
+
 .items hr {
   height: 1px;
   border: none;
@@ -982,12 +989,7 @@ hr {
   border: 0.1px solid #ffffff73;
   border-radius: 10px;
   flex-direction: column;
-  /* background-color: var(--fondo-formulario); */
-  background: linear-gradient(
-    26deg,
-    rgba(10, 10, 10, 0) 79%,
-    rgb(196 188 188 / 29%) 100%
-  );
+  background-color: var(--fondo-formulario);
   font-family: "verdana";
   border: 1px solid var(--borde-form);
 }
@@ -2079,12 +2081,11 @@ svg .svgGmail {
   border-radius: 10px;
   box-shadow: #000000 0px 4px 10px;
 }
-
+/* details */
 details {
   background-color: var(--fondo-informacion-legal);
   border: 1px solid #333;
   border-radius: 8px;
-  margin-bottom: 16px;
 
   overflow: hidden;
   transition: all 0.3s ease;
@@ -2116,7 +2117,39 @@ summary {
 summary ::hover {
   background-color: #fffdfd;
 }
-/* details */
+
+/* Details para ayuda en contratista*/
+.contratista-indemnizacion__ayuda_summary {
+  list-style: none;
+}
+.contratista-indemnizacion__ayuda_summary::-webkit-details-marker {
+  display: none;
+}
+
+.titulo_info_summary {
+  color: var(--color-texto);
+}
+
+#baseParitariaDetalle {
+  padding: 10px;
+  border-radius: 5px;
+  color: var(--color-texto);
+}
+
+.info_ayuda_contrato {
+  padding: 10px;
+  border-radius: 5px;
+  color: var(--color-texto);
+}
+
+.badge-art {
+  background-color: #e51227;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-right: 4px;
+}
 
 .tarjeta-legal-sueldo {
   background-color: var(--fondo-informacion-legal);
@@ -2203,6 +2236,102 @@ summary ::hover {
   display: none;
 }
 
+h3 {
+  font-size: 20px;
+  color: var(--color-texto);
+  text-align: center;
+  background: #ffffff00;
+}
+
+.principal-indemnizacion-contrato {
+  align-items: start;
+  max-width: 1100px;
+}
+
+.contratista-indemnizacion__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--color-texto);
+}
+
+.contratista-indemnizacion__form h1,
+.contratista-indemnizacion__form p {
+  margin: 8px;
+}
+
+.contratista-indemnizacion__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 12px;
+  color: var(--color-texto);
+  background-color: var(--fondo-formulario);
+  border: 1px solid var(--borde-form);
+  border-radius: 7px;
+  font-size: 1rem;
+}
+
+.contratista-indemnizacion__campo input,
+.contratista-indemnizacion__campo select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  color: var(--color-texto);
+  background-color: var(--cuadro-selecInput);
+  border: 1px solid var(--borde-form);
+  border-radius: 5px;
+  font: inherit;
+}
+
+.contratista-indemnizacion__campo small {
+  font-size: 0.8rem;
+}
+
+.contratista-indemnizacion__resumen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(440px, 100%);
+}
+
+#resultadoIndemnizacionContrato {
+  text-align: center;
+}
+
+.contratista-indemnizacion__nota h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.contratista-indemnizacion__fuentes {
+  font-size: 0.8rem;
+}
+
+.contratista-indemnizacion__fuentes a {
+  color: var(--color-texto);
+}
+
+@media (max-width: 768px) {
+  .principal-indemnizacion-contrato {
+    padding: 20px;
+    margin-top: 90px;
+  }
+
+  .principal-indemnizacion-contrato .items-indemnizacion {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .contratista-indemnizacion__resumen {
+    width: 100%;
+  }
+}
+
 /* mostrar u ocultar el input de dias insalubre segun la categoria seleccionada */
 .divInputDiasInsalubre {
   display: none;
@@ -2283,9 +2412,7 @@ summary ::hover {
     padding-right: 30px;
     z-index: 1000;
   }
-  .logo-header {
-    margin-left: -29px;
-  }
+
   /*estilo de la barra de navegacion*/
   .btn-menu {
     display: flex;
@@ -3962,5 +4089,83 @@ body.modo-claro .dia-feriado.feriado-proximo {
   .boton-vista-feriados svg {
     width: 20px;
     height: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .compartir_y_btnPDF {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+    margin: 20px auto 0;
+  }
+
+  .compartir_y_btnPDF > .btnPDF,
+  .compartir_y_btnPDF > .compartirWhatsApp {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 92px;
+    margin: 0;
+    padding: 10px 6px;
+    text-align: center;
+    touch-action: manipulation;
+  }
+
+  .compartir_y_btnPDF .icono-pdf,
+  .compartir_y_btnPDF .iconoW {
+    width: 42px;
+    height: 42px;
+  }
+
+  .compartir_y_btnPDF .comparWhas {
+    width: 100%;
+    font-size: 0.9rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  body.imprimir-solo-pdf * {
+    visibility: hidden !important;
+  }
+
+  body.imprimir-solo-pdf .principal {
+    position: static !important;
+  }
+
+  body.imprimir-solo-pdf #divPDF,
+  body.imprimir-solo-pdf #divPDF * {
+    visibility: visible !important;
+  }
+
+  body.imprimir-solo-pdf #divPDF {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body.bodyCalculadora:has(.contratista-indemnizacion__form) {
+    --alto-nav-inferior: 108px;
+    padding-bottom: calc(
+      var(--alto-nav-inferior) + env(safe-area-inset-bottom, 0px)
+    );
   }
 }

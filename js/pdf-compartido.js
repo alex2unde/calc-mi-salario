@@ -1,17 +1,62 @@
-export function registrarDescargaPDF() {
+export function registrarDescargaPDF({
+  nombreArchivo = "sueldo-calculado.pdf",
+} = {}) {
   const botonDescarga = document.getElementById("botonPDF");
+
+  if (!botonDescarga || botonDescarga.dataset.pdfCompartidoRegistrado === "true") {
+    return;
+  }
+
+  botonDescarga.dataset.pdfCompartidoRegistrado = "true";
   botonDescarga.addEventListener("click", async () => {
     const capturaAqui = document.getElementById("divPDF");
 
-    if (!capturaAqui) {
-      alert("Primero debes realizar el cálculo para generar el PDF.");
+    if (!capturaAqui || capturaAqui.dataset.pdfReady === "false") {
+      alert("Primero realizá el cálculo para generar el PDF.");
       return;
     }
 
-    if (!(await window.html2pdfReady)) {
+    async function generadorDisponible() {
+      try {
+        const listo = Boolean(await window.html2pdfReady);
+        return listo && typeof window.html2pdf === "function";
+      } catch {
+        return false;
+      }
+    }
+
+    function abrirDialogoImpresion() {
       alert(
-        "No se pudo cargar el generador de PDF. Revisá tu conexión e intentá nuevamente.",
+        "El generador PDF no está disponible. Se abrirá el diálogo de impresión; elegí «Guardar como PDF» para guardar el archivo.",
       );
+
+      const copiaParaImprimir = capturaAqui.cloneNode(true);
+      copiaParaImprimir.removeAttribute("id");
+      copiaParaImprimir.id = "pdfFallbackPrint";
+      copiaParaImprimir.classList.add("forzar-PDF");
+      document.body.append(copiaParaImprimir);
+      document.body.classList.add("imprimir-solo-pdf");
+
+      let temporizadorLimpieza;
+      const limpiarPreparacion = () => {
+        window.removeEventListener("afterprint", limpiarPreparacion);
+        window.clearTimeout(temporizadorLimpieza);
+        document.body.classList.remove("imprimir-solo-pdf");
+        copiaParaImprimir.remove();
+      };
+
+      window.addEventListener("afterprint", limpiarPreparacion, { once: true });
+
+      try {
+        temporizadorLimpieza = window.setTimeout(limpiarPreparacion, 60000);
+        window.print();
+      } catch {
+        limpiarPreparacion();
+      }
+    }
+
+    if (!(await generadorDisponible())) {
+      abrirDialogoImpresion();
       return;
     }
 
@@ -19,7 +64,7 @@ export function registrarDescargaPDF() {
 
     const configPDF = {
       margin: 5,
-      filename: "sueldo-calculado.pdf",
+      filename: nombreArchivo,
       image: { type: "jpeg", quality: 0.98 },
       pagebreak: { mode: ["css", "legacy"] },
       html2canvas: {
@@ -32,13 +77,12 @@ export function registrarDescargaPDF() {
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
     };
 
-    window
-      .html2pdf()
-      .set(configPDF)
-      .from(capturaAqui)
-      .save()
-      .then(() => {
-        capturaAqui.classList.remove("forzar-PDF");
-      });
+    try {
+      await window.html2pdf().set(configPDF).from(capturaAqui).save();
+    } catch {
+      abrirDialogoImpresion();
+    } finally {
+      capturaAqui.classList.remove("forzar-PDF");
+    }
   });
 }

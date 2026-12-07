@@ -332,6 +332,9 @@ src="assets/imagenes/trabajadores-contrato-card-cropped.webp"
               <a class="irAcalcular" href="calculadora-contrato.html">
                 Salario <i class="fa-solid fa-circle-right"></i>
               </a>
+              <a class="irAindemnizacion" href="indemnizacion-contrato.html">
+                Indemnización
+              </a>
             </div>
           </div>
         </div>

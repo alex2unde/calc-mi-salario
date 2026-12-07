@@ -1,4 +1,4 @@
-const CACHE_NAME = "bodega-cache-v21";
+const CACHE_NAME = "bodega-cache-v23";
 const CACHE_PREFIX = "bodega-cache-";
 const URLS_TO_CACHE = [
   "/",
@@ -8,6 +8,7 @@ const URLS_TO_CACHE = [
   "/calculadora-viña.html",
   "/indemnizacion.html",
   "/indemnizacion-viña.html",
+  "/indemnizacion-contrato.html",
   "/css/Estylos.css",
   "/js/controlador-landing.js",
   "/js/controlador-calculadora.js",
@@ -16,8 +17,10 @@ const URLS_TO_CACHE = [
   "/js/controlador-calculadora-viña.js",
   "/js/pdf-compartido.js",
   "/js/controlador-Indemnizacion.js",
+  "/js/controlador-indemnizacion-contrato.js",
   "/js/navegacion-compartida.js",
   "/js/modelo.js",
+  "/js/modelo-indemnizacion-contrato.js",
   "/js/feriados.js",
   "/datos/feriados-iniciales.json",
   "/manifest.json",
