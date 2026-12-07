@@ -29,27 +29,50 @@ btnCerrarModal.addEventListener("click", () => {
 let eventoInstalacion;
 const botonInstalar = document.getElementById("btnInstalarApp");
 
+if (botonInstalar) {
+  botonInstalar.style.display = "none";
+  botonInstalar.disabled = true;
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   eventoInstalacion = e;
 
-  // ESCUDO: Solo intenta mostrar el botón si existe en el HTML
   if (botonInstalar) {
     botonInstalar.style.display = "block";
+    botonInstalar.disabled = false;
   }
 });
 
-// ESCUDO: Solo le agrega el evento click si el botón existe
+window.addEventListener("appinstalled", () => {
+  eventoInstalacion = null;
+
+  if (botonInstalar) {
+    botonInstalar.style.display = "none";
+    botonInstalar.disabled = true;
+  }
+});
+
 if (botonInstalar) {
   botonInstalar.addEventListener("click", async () => {
-    if (eventoInstalacion !== null) {
-      eventoInstalacion.prompt();
-      const { outcome } = await eventoInstalacion.userChoice;
+    const eventoActual = eventoInstalacion;
+
+    if (!eventoActual) {
+      return;
+    }
+
+    eventoInstalacion = null;
+    botonInstalar.disabled = true;
+
+    try {
+      await eventoActual.prompt();
+      const { outcome } = await eventoActual.userChoice;
+
       if (outcome === "accepted") {
         console.log("¡El usuario instaló la aplicación!");
-        botonInstalar.style.display = "none";
       }
-      eventoInstalacion = null;
+    } catch (error) {
+      console.error("No se pudo completar el proceso de instalación:", error);
     }
   });
 }

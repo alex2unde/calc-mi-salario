@@ -1,4 +1,4 @@
-const CACHE_NAME = "bodega-cache-v23";
+const CACHE_NAME = "bodega-cache-v25";
 const CACHE_PREFIX = "bodega-cache-";
 const URLS_TO_CACHE = [
   "/",
