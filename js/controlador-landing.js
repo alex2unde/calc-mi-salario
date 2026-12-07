@@ -69,7 +69,7 @@ if (botonInstalar) {
       const { outcome } = await eventoActual.userChoice;
 
       if (outcome === "accepted") {
-        console.log("¡El usuario instaló la aplicación!");
+        console.log("El usuario aceptó el cuadro de instalación.");
       }
     } catch (error) {
       console.error("No se pudo completar el proceso de instalación:", error);

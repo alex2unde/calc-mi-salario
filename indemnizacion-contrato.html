@@ -19,13 +19,7 @@
     <link rel="stylesheet" href="css/Estylos.css" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" href="assets/imagenes/logo-png-192.png" />
-    <script>
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch((error) => {
-          console.error("Falló el registro del Service Worker:", error);
-        });
-      }
-    </script>
+    <script type="module" src="./js/actualizacion-pwa.js"></script>
   </head>
 
   <body class="bodyCalculadora">
