@@ -300,8 +300,26 @@ export function calculoPresCompleto(basicoComun) {
 export function calculoPresPerfecto(basicoComun) {
   return basicoComun * 0.05;
 }
-export function calcularAntiguedad(categoria, PORCENTAJE_ANTIGUEDAD) {
-  return categoria * PORCENTAJE_ANTIGUEDAD;
+export function obtenerPorcentajeAntiguedad(anios) {
+  const aniosValidados = Number(anios);
+
+  if (
+    !Number.isInteger(aniosValidados) ||
+    aniosValidados < 1 ||
+    aniosValidados > 30
+  ) {
+    return 0;
+  }
+
+  if (aniosValidados <= 25) {
+    return aniosValidados / 100;
+  }
+
+  return (25 + (aniosValidados - 25) * 0.5) / 100;
+}
+
+export function calcularAntiguedad(categoria, porcentajeAntiguedad) {
+  return categoria * porcentajeAntiguedad;
 }
 export function sumaHaberes(
   radioMes,
@@ -661,12 +679,16 @@ export function calcularIndemnizacionRapidaBodega(
 
   const validarFecha = (fecha, nombre) => {
     if (typeof fecha !== "string") {
-      throw new TypeError(`${nombre} debe ser una fecha con formato AAAA-MM-DD.`);
+      throw new TypeError(
+        `${nombre} debe ser una fecha con formato AAAA-MM-DD.`,
+      );
     }
 
     const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
     if (!partes) {
-      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+      throw new RangeError(
+        `${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`,
+      );
     }
 
     const [, anio, mes, dia] = partes.map(Number);
@@ -679,7 +701,9 @@ export function calcularIndemnizacionRapidaBodega(
       fechaValidada.getUTCMonth() !== mes - 1 ||
       fechaValidada.getUTCDate() !== dia
     ) {
-      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+      throw new RangeError(
+        `${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`,
+      );
     }
   };
 
@@ -687,7 +711,9 @@ export function calcularIndemnizacionRapidaBodega(
   validarFecha(fechaFin, "La fecha de fin");
 
   if (fechaInicio > fechaFin) {
-    throw new RangeError("La fecha de inicio no puede ser posterior a la fecha de fin.");
+    throw new RangeError(
+      "La fecha de inicio no puede ser posterior a la fecha de fin.",
+    );
   }
 
   const diasTrabajados = diasTrabajadosTotales(fechaInicio, fechaFin);
@@ -699,9 +725,7 @@ export function calcularIndemnizacionRapidaBodega(
   const SACaguinaldo = calcularAguinaldoProporcional(fechaFin, mayorSueldo);
   const diasTrabajadosDelAnio = diasTrabajadosUltAnio(fechaFin);
   const diasDelAnio = anioDiasTotales(fechaFin);
-  const diasVacacionesPorAntiguedad = vacacionesSegunAntiguedad(
-    añosTrabajados,
-  );
+  const diasVacacionesPorAntiguedad = vacacionesSegunAntiguedad(añosTrabajados);
   const vacacionesProp = vacacionesProporcionales(
     diasVacacionesPorAntiguedad,
     mayorSueldo,
@@ -766,12 +790,16 @@ export function calcularIndemnizacionRapidaViña(
 
   const validarFecha = (fecha, nombre) => {
     if (typeof fecha !== "string") {
-      throw new TypeError(`${nombre} debe ser una fecha con formato AAAA-MM-DD.`);
+      throw new TypeError(
+        `${nombre} debe ser una fecha con formato AAAA-MM-DD.`,
+      );
     }
 
     const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
     if (!partes) {
-      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+      throw new RangeError(
+        `${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`,
+      );
     }
 
     const [, anio, mes, dia] = partes.map(Number);
@@ -782,7 +810,9 @@ export function calcularIndemnizacionRapidaViña(
       fechaValidada.getUTCMonth() !== mes - 1 ||
       fechaValidada.getUTCDate() !== dia
     ) {
-      throw new RangeError(`${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`);
+      throw new RangeError(
+        `${nombre} debe ser una fecha válida con formato AAAA-MM-DD.`,
+      );
     }
 
     return { anio, mes, dia, fecha: fechaValidada };
@@ -792,7 +822,9 @@ export function calcularIndemnizacionRapidaViña(
   const egreso = validarFecha(fechaFin, "La fecha de fin");
 
   if (ingreso.fecha > egreso.fecha) {
-    throw new RangeError("La fecha de inicio no puede ser posterior a la fecha de fin.");
+    throw new RangeError(
+      "La fecha de inicio no puede ser posterior a la fecha de fin.",
+    );
   }
 
   const diasTrabajados =
@@ -804,20 +836,10 @@ export function calcularIndemnizacionRapidaViña(
   );
 
   const primerMesSemestre = egreso.mes <= 6 ? 0 : 6;
-  const fechaInicioSemestre = crearFechaUTC(
-    egreso.anio,
-    primerMesSemestre,
-    1,
-  );
-  const fechaFinSemestre = crearFechaUTC(
-    egreso.anio,
-    primerMesSemestre + 6,
-    0,
-  );
+  const fechaInicioSemestre = crearFechaUTC(egreso.anio, primerMesSemestre, 1);
+  const fechaFinSemestre = crearFechaUTC(egreso.anio, primerMesSemestre + 6, 0);
   const diasTrabajadosSemestre =
-    Math.floor(
-      (egreso.fecha - fechaInicioSemestre) / MILISEGUNDOS_POR_DIA,
-    ) + 1;
+    Math.floor((egreso.fecha - fechaInicioSemestre) / MILISEGUNDOS_POR_DIA) + 1;
   const diasTotalesSemestre =
     Math.floor(
       (fechaFinSemestre - fechaInicioSemestre) / MILISEGUNDOS_POR_DIA,
@@ -831,9 +853,7 @@ export function calcularIndemnizacionRapidaViña(
     Math.floor((egreso.fecha - fechaInicioAnio) / MILISEGUNDOS_POR_DIA) + 1;
   const diasDelAnio =
     Math.floor((fechaFinAnio - fechaInicioAnio) / MILISEGUNDOS_POR_DIA) + 1;
-  const diasVacacionesPorAntiguedad = vacacionesSegunAntiguedad(
-    añosTrabajados,
-  );
+  const diasVacacionesPorAntiguedad = vacacionesSegunAntiguedad(añosTrabajados);
   const vacacionesProp = vacacionesProporcionales(
     diasVacacionesPorAntiguedad,
     sueldoComputable,
@@ -847,8 +867,7 @@ export function calcularIndemnizacionRapidaViña(
     0,
     Math.floor((fechaFinMes - egreso.fecha) / MILISEGUNDOS_POR_DIA),
   );
-  const intMesDespido =
-    diasRestantesDelMes * (sueldoComputable / 30);
+  const intMesDespido = diasRestantesDelMes * (sueldoComputable / 30);
   const intMesDespidoSAC = integracionMesDespidoSAC(intMesDespido);
 
   const preaviso = 0;

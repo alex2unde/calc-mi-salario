@@ -6,6 +6,7 @@ import {
   diaDelJornal,
   tituloSiNo,
   calcularAntiguedad,
+  obtenerPorcentajeAntiguedad,
   valorHora,
   DIVISOR_JORNALERO,
   valorHoraConItemsPext,
@@ -201,14 +202,19 @@ async function controladorPrincipal() {
 
   const secundarioCompleto = tituloSiNo(tieneTituloSi, valorTitulo);
 
-  //0.01 es el porcentaje de antiguedad que se le suma al basico comun por cada año de antiguedad.
-  const antiguedadCalculo = calcularAntiguedad(selectCategoria, 0.01);
-  const antiguedad = antiguedadCalculo * selectAntiguedad;
+  const aniosAntiguedad = Number(selectAntiguedad);
+  const porcentajeAntiguedad =
+    obtenerPorcentajeAntiguedad(aniosAntiguedad);
+  const haberBasico = Number(selectCategoria);
+  const antiguedad = calcularAntiguedad(
+    haberBasico,
+    porcentajeAntiguedad,
+  );
   console.log(
     "Antiguedad calculada: ",
-    antiguedadCalculo,
+    haberBasico,
     " * ",
-    selectAntiguedad,
+    porcentajeAntiguedad,
     " = ",
     antiguedad,
   );
@@ -364,7 +370,7 @@ async function controladorPrincipal() {
     inpAnticipo,
     dineroEnNegro,
     secundarioCompleto,
-    antiguedadCalculo,
+    porcentajeAntiguedad,
     antiguedad,
     precioHora,
     precioHoraConItems,

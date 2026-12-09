@@ -1,4 +1,4 @@
-const CACHE_NAME = "bodega-cache-v26";
+const CACHE_NAME = "bodega-cache-v28";
 const CACHE_PREFIX = "bodega-cache-";
 const CLIENT_PREPARATION_TIMEOUT_MS = 3000;
 const URLS_TO_CACHE = [
@@ -113,7 +113,10 @@ self.addEventListener("message", (event) => {
         clients.forEach(cancelClientPreparation);
       } catch (error) {
         clients.forEach(cancelClientPreparation);
-        console.error("No se pudo coordinar la actualización de la PWA:", error);
+        console.error(
+          "No se pudo coordinar la actualización de la PWA:",
+          error,
+        );
       } finally {
         activationCheckInProgress = false;
       }
