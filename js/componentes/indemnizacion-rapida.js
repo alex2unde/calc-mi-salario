@@ -16,13 +16,14 @@ function formatoMoneda(valor) {
 
 /**
  * Monta una tarjeta de indemnización rápida y delega el cálculo en el controlador.
- * @param {{ contenedor: Element, calcular: (fechaInicio: string, fechaFin: string) => object, urlCalculadoraTradicional: string, idPrefix: string }} opciones
+ * @param {{ contenedor: Element, calcular: (fechaInicio: string, fechaFin: string) => object, urlCalculadoraTradicional: string, idPrefix: string, obtenerAclaracionResultado?: () => string }} opciones
  */
 export function crearTarjetaIndemnizacionRapida({
   contenedor,
   calcular,
   urlCalculadoraTradicional,
   idPrefix,
+  obtenerAclaracionResultado,
 }) {
   if (!contenedor || typeof contenedor.appendChild !== "function") {
     throw new TypeError("Se requiere un contenedor para la tarjeta.");
@@ -108,9 +109,19 @@ export function crearTarjetaIndemnizacionRapida({
   }
 
   function mostrarResultado(calculo) {
+    const aclaracionResultado =
+      typeof obtenerAclaracionResultado === "function"
+        ? obtenerAclaracionResultado()
+        : "";
+
     resultadoIndemnizacion.innerHTML = `
       <h4 class="h4-total">Total estimado</h4>
       <p class="resultadoFinal">${formatoMoneda(calculo.total)}</p>
+      ${
+        aclaracionResultado
+          ? `<p class="aviso-simulacion" role="note">${aclaracionResultado}</p>`
+          : ""
+      }
       <details>
         <summary>Ver desglose de conceptos</summary>
         <div class="resultado1"><span>Indemnización por antigüedad:</span><span>${formatoMoneda(calculo.indemnizacionAntiguedad)}</span></div>

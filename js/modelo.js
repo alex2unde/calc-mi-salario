@@ -192,6 +192,10 @@ export const sepelio = 16331;
 
 export const DIVISOR_JORNALERO = 200;
 
+export function aplicarAumentoHipotetico(importe, porcentajeAumento) {
+  return importe * (1 + porcentajeAumento / 100);
+}
+
 export function calculoBaseJornal(valorHora, horasDelMes) {
   return valorHora * horasDelMes;
 }

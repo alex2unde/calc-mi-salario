@@ -294,6 +294,37 @@
 
     <main class="principal">
       <form class="items" id="formulario">
+        <div class="simulacion-aumento">
+          <label for="porcentajeAumentoBGA">Aumento hipotético (%)</label>
+          <div class="simulacion-aumento__campo">
+            <input
+              type="number"
+              id="porcentajeAumentoBGA"
+              name="porcentajeAumentoBGA"
+              min="0"
+              step="any"
+              value="0"
+              inputmode="decimal"
+            />
+            <button
+              class="simulacion-aumento__boton-ayuda no-pdf"
+              id="botonAyudaAumentoBGA"
+              type="button"
+              aria-label="Mostrar ayuda sobre el aumento hipotético"
+              aria-expanded="false"
+              aria-controls="ayudaAumentoBGA"
+            >
+              ?
+            </button>
+          </div>
+          <small id="ayudaAumentoBGA" hidden>
+            Ingresa un porcentaje de aumento hipotético para simular cómo
+            afectaría a tu salario. Usa numeros positivos para aumentos con
+            puntos decimales si es necesario. Por ejemplo, 5.5 para un aumento
+            del 5.5%.
+          </small>
+        </div>
+
         <div class="top-form">
           <svg
             viewBox="0 0 512 512"

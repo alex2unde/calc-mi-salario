@@ -49,3 +49,13 @@ Para garantizar el orden, el código está estructurado bajo el patrón **Modelo
     ├── controladorSueldos.js   # Manejo del DOM de la calculadora de haberes
     └── controlador-Indemnizacion.js # Gestión del formulario a partir del Art. 245
 ```
+
+## Simulación de aumento para BGA
+
+La página `calculadora.html` permite ingresar un porcentaje hipotético, incluso con decimales. El valor por defecto es 0%. La simulación usa los importes de escala BGA cargados en la página y no representa una escala oficial ni un acuerdo salarial. El selector de mes solo estima las horas hábiles del jornalero en el año actual; no selecciona otra escala.
+
+El porcentaje se aplica una vez a los básicos de las categorías de Operarios, al título, a los presentismos, a la asignación no remunerativa por categoría, al refrigerio y al sepelio. Los conceptos derivados, como antigüedad, horas extra, jornada y descuentos, se vuelven a calcular con la lógica existente. Los importes personales ingresados, como anticipo y dinero en efectivo, no se aumentan. BGA no tiene categorías de Administración/Maestranza ni conceptos separados para OSPAV al 4%, manejo de dinero, herramientas propias, tanques de alcohol, viáticos de choferes/viajantes o comida por horas extra; esta función no los agrega.
+
+La indemnización rápida de BGA usa el último haber calculado. Si ese haber es simulado, su resultado también identifica el porcentaje y la escala base utilizados.
+
+Para probarlo localmente, serví el proyecto con Live Server y abrí `calculadora.html`. Calculá con 0% y luego con un porcentaje positivo en los modos efectivo/mensual y temporario/jornalero, probando distintas categorías y horas extra. Volvé a cambiar el porcentaje y recalculá para comprobar que cada resultado parte de los valores cargados, sin acumular el aumento. El aviso de simulación y la escala usada también deben aparecer en el detalle y en el PDF o impresión.

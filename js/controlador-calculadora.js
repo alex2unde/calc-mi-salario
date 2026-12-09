@@ -4,6 +4,7 @@ import { crearTarjetaIndemnizacionRapida } from "./componentes/indemnizacion-rap
 import {
   calculoBaseJornal,
   diaDelJornal,
+  aplicarAumentoHipotetico,
   tituloSiNo,
   calcularAntiguedad,
   obtenerPorcentajeAntiguedad,
@@ -38,6 +39,26 @@ import {
 } from "./modelo.js";
 
 montarNavegacionInferior();
+
+function configurarControlAyuda(boton, explicacion, etiqueta) {
+  boton.addEventListener("click", () => {
+    const estabaAbierto = boton.getAttribute("aria-expanded") === "true";
+    const quedaAbierto = !estabaAbierto;
+
+    boton.setAttribute("aria-expanded", String(quedaAbierto));
+    boton.setAttribute(
+      "aria-label",
+      `${quedaAbierto ? "Ocultar" : "Mostrar"} ${etiqueta}`,
+    );
+    explicacion.hidden = !quedaAbierto;
+  });
+}
+
+configurarControlAyuda(
+  document.getElementById("botonAyudaAumentoBGA"),
+  document.getElementById("ayudaAumentoBGA"),
+  "ayuda sobre el aumento hipotético",
+);
 
 // boton del menu desplegable responsive-----------------------------------------------------------------
 const botonMenu = document.getElementById("menu");
@@ -85,6 +106,9 @@ function capturaValores() {
   const selectAntiguedad = Number(document.getElementById("opcionesAnt").value);
   const inpAnticipo = Number(document.getElementById("anticipo").value || 0);
   const dineroEnNegro = Number(document.getElementById("enNegro").value || 0);
+  const porcentajeAumento = Number(
+    document.getElementById("porcentajeAumentoBGA").value || 0,
+  );
 
   return {
     numeroMes,
@@ -99,6 +123,7 @@ function capturaValores() {
     selectAntiguedad,
     inpAnticipo,
     dineroEnNegro,
+    porcentajeAumento,
   };
 }
 
@@ -184,7 +209,7 @@ async function controladorPrincipal() {
   const {
     numeroMes,
     elementCategoria,
-    selectCategoria,
+    selectCategoria: categoriaBase,
     valorTitulo,
     tieneTituloSi,
     tieneTituloNo,
@@ -194,22 +219,28 @@ async function controladorPrincipal() {
     selectAntiguedad,
     inpAnticipo,
     dineroEnNegro,
+    porcentajeAumento,
   } = capturaValores();
+
+  const importeSimulado = (importe) =>
+    aplicarAumentoHipotetico(importe, porcentajeAumento);
+  const selectCategoria = importeSimulado(categoriaBase);
 
   const nombreCategoria =
     elementCategoria.options[elementCategoria.selectedIndex].text;
-  const basicoComun = Number(elementCategoria.options[0].value);
+  const basicoComun = importeSimulado(
+    Number(elementCategoria.options[0].value),
+  );
 
-  const secundarioCompleto = tituloSiNo(tieneTituloSi, valorTitulo);
+  const secundarioCompleto = tituloSiNo(
+    tieneTituloSi,
+    importeSimulado(valorTitulo),
+  );
 
   const aniosAntiguedad = Number(selectAntiguedad);
-  const porcentajeAntiguedad =
-    obtenerPorcentajeAntiguedad(aniosAntiguedad);
+  const porcentajeAntiguedad = obtenerPorcentajeAntiguedad(aniosAntiguedad);
   const haberBasico = Number(selectCategoria);
-  const antiguedad = calcularAntiguedad(
-    haberBasico,
-    porcentajeAntiguedad,
-  );
+  const antiguedad = calcularAntiguedad(haberBasico, porcentajeAntiguedad);
   console.log(
     "Antiguedad calculada: ",
     haberBasico,
@@ -238,7 +269,9 @@ async function controladorPrincipal() {
     valorDiaSuspension,
   );
 
-  const noRemunerativo = asignacionNoRem(nombreCategoria);
+  const noRemunerativo = importeSimulado(asignacionNoRem(nombreCategoria));
+  const refrigerioSimulado = importeSimulado(REFRIGERIO);
+  const sepelioSimulado = importeSimulado(sepelio);
 
   //no sera variable constante por si hay suspensiones.
   let presentismoPerfecto = calculoPresPerfecto(basicoComun);
@@ -268,7 +301,7 @@ async function controladorPrincipal() {
   const anticipo = inpAnticipo;
 
   const descuentos = totalDescuentos(
-    sepelio,
+    sepelioSimulado,
     descuentoJubilacion,
     descuentoLey19032,
     descuentoSindicato,
@@ -280,7 +313,7 @@ async function controladorPrincipal() {
     totalHaberes,
     descuentos,
     anticipo,
-    REFRIGERIO,
+    refrigerioSimulado,
     noRemunerativo,
     dineroEnNegro,
   );
@@ -323,7 +356,7 @@ async function controladorPrincipal() {
     const sindicatoTemp = sindicato(haberesTemporario);
     const obraSocialTemp = obraSocial(haberesTemporario);
     const descuentosTemp = totalDescuentos(
-      sepelio,
+      sepelioSimulado,
       jubilacionTemp,
       ley19032Temp,
       sindicatoTemp,
@@ -334,7 +367,7 @@ async function controladorPrincipal() {
       haberesTemporario,
       descuentosTemp,
       anticipo,
-      REFRIGERIO,
+      refrigerioSimulado,
       noRemunerativo,
       dineroEnNegro,
     );
@@ -357,6 +390,13 @@ async function controladorPrincipal() {
   return {
     tipoDeOperario,
     numeroMes,
+    nombreMes:
+      document.getElementById("opcionesMes").selectedOptions[0].textContent,
+    referenciaEscala: document
+      .querySelector(".p-actualizacion")
+      ?.textContent.trim()
+      .replace(/^✔\s*/, ""),
+    porcentajeAumento,
     nombreCategoria,
     basicoComun,
     selectCategoria,
@@ -391,8 +431,8 @@ async function controladorPrincipal() {
     obraSocialDesc,
     anticipo,
     descuentos,
-    REFRIGERIO,
-    sepelio,
+    REFRIGERIO: refrigerioSimulado,
+    sepelio: sepelioSimulado,
     totalFinal,
     dolarVenta,
     totalEnDolares,
@@ -416,6 +456,9 @@ function imprimirResultado(resultado) {
   const divResultado = document.getElementById("resultado");
   const {
     tipoDeOperario,
+    nombreMes,
+    referenciaEscala,
+    porcentajeAumento,
     selectCategoria,
     baseJornal,
     antiguedad,
@@ -448,9 +491,38 @@ function imprimirResultado(resultado) {
     totalEnChilenos,
   } = resultado;
 
+  const porcentajeFormateado = String(porcentajeAumento).replace(".", ",");
+  const referenciaEscalaTexto = referenciaEscala
+    ? ` Referencia de actualización mostrada en la página: ${referenciaEscala}.`
+    : "";
+  const notaMes =
+    tipoDeOperario === "temporario"
+      ? ` Para el jornalero, ${nombreMes} se usa solo para estimar las horas hábiles del año actual; no selecciona otra escala.`
+      : " El selector de mes no modifica la escala.";
+  const avisoSimulacion =
+    porcentajeAumento > 0
+      ? `
+    <div class="aviso-simulacion" id="avisoSimulacionResultado" role="note">
+      <strong>SIMULACIÓN DE AUMENTO: ${porcentajeFormateado}%</strong>
+      <button
+        class="simulacion-aumento__boton-ayuda no-pdf"
+        id="botonAyudaAvisoSimulacion"
+        type="button"
+        aria-label="Mostrar explicación de la simulación"
+        aria-expanded="false"
+        aria-controls="explicacionAvisoSimulacion"
+      >
+        ?
+      </button>
+      <p class="aviso-simulacion__explicacion" id="explicacionAvisoSimulacion" hidden>Aplicada sobre los valores cargados en esta calculadora. No es una escala oficial ni una liquidación oficial.${referenciaEscalaTexto}${notaMes}</p>
+    </div>
+  `
+      : "";
+
   if (tipoDeOperario === "temporario") {
     divResultado.innerHTML = `
 <div id="divPDF">
+  ${avisoSimulacion}
 
   <h4 class="h4-titulo-arriba" >Haberes Remunerativos</h4>
 
@@ -580,6 +652,7 @@ function imprimirResultado(resultado) {
   } else {
     divResultado.innerHTML = `
 <div id="divPDF">
+  ${avisoSimulacion}
 
   <h4 class="h4-titulo-arriba" >Haberes Remunerativos</h4>
 
@@ -705,9 +778,47 @@ function imprimirResultado(resultado) {
 </div>
     `;
   }
+
+  const botonAyudaAviso = document.getElementById("botonAyudaAvisoSimulacion");
+  const explicacionAviso = document.getElementById(
+    "explicacionAvisoSimulacion",
+  );
+  if (botonAyudaAviso && explicacionAviso) {
+    configurarControlAyuda(
+      botonAyudaAviso,
+      explicacionAviso,
+      "explicación de la simulación",
+    );
+  }
 }
 
 let ultimoResultadoSalarial = null;
+
+const campoPorcentajeAumento = document.getElementById("porcentajeAumentoBGA");
+campoPorcentajeAumento.addEventListener("input", () => {
+  const aviso = document.getElementById("avisoSimulacionResultado");
+  if (!aviso || !ultimoResultadoSalarial) {
+    return;
+  }
+
+  const porcentajeActual = Number(campoPorcentajeAumento.value || 0);
+  const coincideConResultado =
+    porcentajeActual === ultimoResultadoSalarial.porcentajeAumento;
+  aviso.hidden = !coincideConResultado || !(porcentajeActual > 0);
+
+  if (!coincideConResultado) {
+    const botonAyuda = document.getElementById("botonAyudaAvisoSimulacion");
+    const explicacion = document.getElementById("explicacionAvisoSimulacion");
+    if (botonAyuda && explicacion) {
+      botonAyuda.setAttribute("aria-expanded", "false");
+      botonAyuda.setAttribute(
+        "aria-label",
+        "Mostrar explicación de la simulación",
+      );
+      explicacion.hidden = true;
+    }
+  }
+});
 
 function obtenerSueldoComputable(resultado) {
   if (resultado.tipoDeOperario === "temporario") {
@@ -738,9 +849,22 @@ function calcularIndemnizacionBodega(fechaInicio, fechaFin) {
   }
 }
 
+function obtenerAclaracionSimulacionIndemnizacion() {
+  const porcentaje = String(ultimoResultadoSalarial.porcentajeAumento).replace(
+    ".",
+    ",",
+  );
+  const referencia = ultimoResultadoSalarial.referenciaEscala
+    ? ` Referencia de actualización mostrada en la página: ${ultimoResultadoSalarial.referenciaEscala}.`
+    : "";
+
+  return `La base salarial de esta estimación usa una simulación de aumento hipotético del ${porcentaje}% sobre los valores BGA cargados en la calculadora.${referencia} No es una escala oficial ni una liquidación oficial.`;
+}
+
 const tarjetaIndemnizacionRapida = crearTarjetaIndemnizacionRapida({
   contenedor: document.getElementById("indemnizacionRapidaMount"),
   calcular: calcularIndemnizacionBodega,
+  obtenerAclaracionResultado: obtenerAclaracionSimulacionIndemnizacion,
   urlCalculadoraTradicional: "indemnizacion.html",
   idPrefix: "bodega-indemnizacion-rapida",
 });

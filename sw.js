@@ -1,4 +1,4 @@
-const CACHE_NAME = "bodega-cache-v28";
+const CACHE_NAME = "bodega-cache-v29";
 const CACHE_PREFIX = "bodega-cache-";
 const CLIENT_PREPARATION_TIMEOUT_MS = 3000;
 const URLS_TO_CACHE = [

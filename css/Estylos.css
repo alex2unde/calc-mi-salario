@@ -34,7 +34,7 @@ body.modo-claro {
   --color-botones: #ffffff;
   --color-boton-rubro-activo: #0351ca;
   --borde-form: #00000000;
-  --cuadro-selecInput: rgb(230, 230, 230);
+  --cuadro-selecInput: rgb(255, 255, 255);
   --tiulo-feriado: #515151;
   --feriado-tipo: rgb(70 99 255);
   --tarjeta-feriado: rgb(255, 255, 254);
@@ -936,6 +936,80 @@ hr {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.simulacion-aumento {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  max-width: 360px;
+}
+
+.simulacion-aumento__campo {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.bodyCalculadora .items .simulacion-aumento__campo input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.simulacion-aumento__boton-ayuda {
+  align-items: center;
+  background-color: var(--cuadro-selecInput);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: var(--color-texto);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 2.25rem;
+  font: inherit;
+  font-weight: 700;
+  height: 2.25rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  touch-action: manipulation;
+  width: 2.25rem;
+}
+
+.simulacion-aumento__boton-ayuda:focus-visible {
+  outline: 3px solid #ffca28;
+  outline-offset: 3px;
+}
+
+.simulacion-aumento label {
+  font-weight: 700;
+}
+
+.simulacion-aumento small,
+.aviso-simulacion {
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.aviso-simulacion {
+  border: 1px solid var(--borde-form);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  padding: 10px;
+}
+
+.aviso-simulacion p {
+  margin: 5px 0 0;
+}
+
+.aviso-simulacion__explicacion[hidden] {
+  display: none;
+}
+
+.forzar-PDF .aviso-simulacion__explicacion[hidden] {
+  display: block !important;
 }
 
 .bodyCalculadora .items input:not([type="radio"]),
@@ -2347,6 +2421,10 @@ h3 {
 @media print {
   .no-pdf {
     display: none !important;
+  }
+
+  .aviso-simulacion__explicacion[hidden] {
+    display: block !important;
   }
 
   #divPDF {
