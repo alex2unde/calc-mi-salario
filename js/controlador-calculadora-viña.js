@@ -46,6 +46,9 @@ botonMenu.addEventListener("click", () => {
 
 registrarDescargaPDF();
 
+let simulacionParitariaVinaActiva = false;
+let opcionParitariaVinaElegida = null;
+
 //variable dinamica para trabajar con diferentes liquidaciones--------------------------------------------
 // let tipoDePago = "mensual";
 // const botonQuincenal = document.getElementById("quincenal");
@@ -123,6 +126,9 @@ function obtencionDatos() {
   const diasSuspension = Number(
     document.getElementById("dias-suspencion").value || 0,
   );
+  const porcentajeAumento = simulacionParitariaVinaActiva
+    ? Number(document.getElementById("porcentajeAumentoVina").value || 0)
+    : 0;
   // const checkboxVendimia = document.getElementById("checkVendimia").checked;
 
   //estructuramos
@@ -133,6 +139,7 @@ function obtencionDatos() {
     inpHoras50,
     inpHoras100,
     diasSuspension,
+    porcentajeAumento,
     // checkboxVendimia,
     numeroMes,
   };
@@ -148,9 +155,19 @@ async function controladorPrincipalViña() {
     inpHoras50,
     inpHoras100,
     diasSuspension,
+    porcentajeAumento,
     // checkboxVendimia, -se comenta por si despues se implementa-
     numeroMes,
   } = obtencionDatos();
+
+  const aplicarAumentoParitario = (importe) =>
+    importe * (1 + porcentajeAumento / 100);
+  const basicoCategoriaSimulado = aplicarAumentoParitario(
+    basicoCategoriaViña,
+  );
+  const asignacionMensualSimulada = aplicarAumentoParitario(ASIGNACION_VINA);
+  const refrigerioMensualSimulado = aplicarAumentoParitario(REFRIGERIO_VIÑA);
+  const sepelioSimulado = aplicarAumentoParitario(SEPELIO_VIÑA);
 
   let basico = 0;
   let valorDiaSuspension = 0;
@@ -163,7 +180,7 @@ async function controladorPrincipalViña() {
 
   if (tipoDeOperario === "efectivo") {
     //sacamos el basico de la categoria elegida en el select.
-    basico = basicoCategoriaViña;
+    basico = basicoCategoriaSimulado;
     console.log("basico", basico);
     valorDiaSuspension = valorDiaEfectivo(basico); //basico / 25
     console.log("valorDiaSuspension", valorDiaSuspension);
@@ -173,7 +190,7 @@ async function controladorPrincipalViña() {
     );
     console.log("suspenciones", suspenciones);
   } else {
-    const precioHora = valorHora(basicoCategoriaViña, DIVISOR_JORNALERO);
+    const precioHora = valorHora(basicoCategoriaSimulado, DIVISOR_JORNALERO);
     console.log("precioHora", precioHora);
     horasHabilesDelMes = verificarHorasHabiles(numeroMes);
     console.log("horasHabilesDelMes", horasHabilesDelMes);
@@ -185,9 +202,9 @@ async function controladorPrincipalViña() {
     console.log("valorDia", valorDia);
     suspensionJornal = calcularSuspensionJornal(diasSuspension, valorDia);
     console.log("suspensionJornal", suspensionJornal);
-    refrigerio_temporario = (REFRIGERIO_VIÑA / 25) * diasTrabajados;
+    refrigerio_temporario = (refrigerioMensualSimulado / 25) * diasTrabajados;
     console.log("refrigerio_temporario", refrigerio_temporario);
-    asignacion_temporario = (ASIGNACION_VINA / 25) * diasTrabajados;
+    asignacion_temporario = (asignacionMensualSimulada / 25) * diasTrabajados;
     console.log("asignacion_temporario", asignacion_temporario);
   }
 
@@ -220,7 +237,9 @@ async function controladorPrincipalViña() {
   console.log("valorFinalHorasExtra100", valorFinalHorasExtra100);
 
   // ------------------------presentismo--------------------------
-  let presentismo = 23025;
+  // Premio mensual a la asistencia de la escala CCT 154/91 nov-dic 2026.
+  // El 5% del Obrero Común se redondea hacia arriba al peso: $24.591.
+  let presentismo = aplicarAumentoParitario(24591);
   console.log("presentismo", presentismo);
   //si el radio button de mes completo no esta seleccionado, o se selecciono "NO", el presentismo es 0.
   if (!radioMesCompleto) {
@@ -228,9 +247,10 @@ async function controladorPrincipalViña() {
   }
 
   // ------------------------asignaciones--------------------------
-  console.log("refrigerio", REFRIGERIO_VIÑA);
-  console.log("asignacion", ASIGNACION_VINA);
-  const noRemunerativos = REFRIGERIO_VIÑA + ASIGNACION_VINA;
+  console.log("refrigerio", refrigerioMensualSimulado);
+  console.log("asignacion", asignacionMensualSimulada);
+  const noRemunerativos =
+    refrigerioMensualSimulado + asignacionMensualSimulada;
   console.log("noRemunerativos_efectivo", noRemunerativos);
   const noRemunerativosTemp = refrigerio_temporario + asignacion_temporario;
   console.log("noRemunerativos_temporario", noRemunerativosTemp);
@@ -254,10 +274,10 @@ async function controladorPrincipalViña() {
   console.log("obraSocial", obraSocial_var);
   const sindicato_var = sindicato(sumatoria);
   console.log("sindicato", sindicato_var);
-  console.log("sepelio", SEPELIO_VIÑA);
+  console.log("sepelio", sepelioSimulado);
 
   const totalDescuentos_var = totalDescuentos(
-    SEPELIO_VIÑA,
+    sepelioSimulado,
     jubilacion_var,
     ley19032_var,
     sindicato_var,
@@ -291,15 +311,16 @@ async function controladorPrincipalViña() {
     antiguedadViñacorrespondiente,
     mensajeAntiguedadViña,
     presentismo,
-    REFRIGERIO_VIÑA,
-    ASIGNACION_VINA,
+    REFRIGERIO_VIÑA: refrigerioMensualSimulado,
+    ASIGNACION_VINA: asignacionMensualSimulada,
     jubilacion_var,
     ley19032_var,
     sindicato_var,
     obraSocial_var,
     suspenciones,
     diasSuspension,
-    SEPELIO_VIÑA,
+    SEPELIO_VIÑA: sepelioSimulado,
+    porcentajeAumento,
     valorFinalHorasExtra50,
     valorFinalHorasExtra100,
     refrigerio_temporario,
@@ -320,6 +341,65 @@ function formatearConversionDisponible(valor, locale, opciones) {
   }
 
   return valor.toLocaleString(locale, opciones);
+}
+
+const formatoPorcentajeParitariaViña = new Intl.NumberFormat("es-AR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+function formatearPorcentajeParitariaViña(porcentaje) {
+  return formatoPorcentajeParitariaViña.format(porcentaje);
+}
+
+function configurarControlAyudaViña(boton, explicacion, etiqueta) {
+  boton.addEventListener("click", () => {
+    const estabaAbierto = boton.getAttribute("aria-expanded") === "true";
+    const quedaAbierto = !estabaAbierto;
+
+    boton.setAttribute("aria-expanded", String(quedaAbierto));
+    boton.setAttribute(
+      "aria-label",
+      `${quedaAbierto ? "Ocultar" : "Mostrar"} ${etiqueta}`,
+    );
+    explicacion.hidden = !quedaAbierto;
+  });
+}
+
+function crearAvisoSimulacionViña(porcentajeAumento) {
+  if (!(porcentajeAumento > 0)) {
+    return "";
+  }
+
+  const porcentajeTexto = formatearPorcentajeParitariaViña(porcentajeAumento);
+
+  return `
+    <div class="aviso-simulacion" id="avisoSimulacionResultadoVina" role="note">
+      <strong>SIMULACIÓN HIPOTÉTICA DE AUMENTO: ${porcentajeTexto}%</strong>
+      <button
+        class="simulacion-aumento__boton-ayuda no-pdf"
+        id="botonAyudaAvisoSimulacionVina"
+        type="button"
+        aria-label="Mostrar explicación de la simulación de Viña"
+        aria-expanded="false"
+        aria-controls="explicacionAvisoSimulacionVina"
+      >
+        ?
+      </button>
+      <p class="aviso-simulacion__explicacion" id="explicacionAvisoSimulacionVina" hidden>
+        Escenario hipotético uniforme aplicado a la escala de Viña cargada de
+        noviembre-diciembre de 2026. Cubre básicos, premio de asistencia,
+        asignación, refrigerio y sepelio (que se conserva como descuento);
+        antigüedad, horas extras y descuentos sobre haberes se recalculan. En
+        temporarios, asignación y refrigerio se aumentan antes del prorrateo.
+        Se conserva la lógica actual de suspensiones; en temporarios, el importe
+        de suspensión calculado no se refleja en el descuento final.
+        No es una escala futura oficial ni una liquidación oficial. Se conserva
+        el descuento sindical actual del 2%; no se incorpora el aporte solidario
+        del 1,5% ni la contribución patronal OSPAV.
+      </p>
+    </div>
+  `;
 }
 
 function imprimirviña(resultado) {
@@ -350,10 +430,12 @@ function imprimirviña(resultado) {
     totalEnReales,
     totalEnChilenos,
     tipoDeOperario,
+    porcentajeAumento,
   } = resultado;
 
   divVistaResultado.innerHTML = `
   <div id="divPDF">
+  ${crearAvisoSimulacionViña(porcentajeAumento)}
 
   <h4 class="h4-titulo-arriba" >Haberes Remunerativos</h4>
 
@@ -471,6 +553,20 @@ ${
         <div class="sello-de-agua-viña">
         <span class="sello-texto">SUELDOBODEGA.com.ar</span>
         </div>`;
+
+  const botonAyudaAviso = document.getElementById(
+    "botonAyudaAvisoSimulacionVina",
+  );
+  const explicacionAviso = document.getElementById(
+    "explicacionAvisoSimulacionVina",
+  );
+  if (botonAyudaAviso && explicacionAviso) {
+    configurarControlAyudaViña(
+      botonAyudaAviso,
+      explicacionAviso,
+      "explicación de la simulación",
+    );
+  }
 }
 
 let ultimoResultadoSalarialValido = null;
@@ -563,12 +659,186 @@ function actualizarIndemnizacionRapidaViña(fechaInicio) {
   }
 }
 
+function obtenerAclaracionSimulacionIndemnizacionViña() {
+  const porcentajeAumento = ultimoResultadoSalarialValido?.porcentajeAumento || 0;
+  if (!(porcentajeAumento > 0)) {
+    return "";
+  }
+
+  const porcentajeTexto = formatearPorcentajeParitariaViña(porcentajeAumento);
+  return `Esta estimación usa el último sueldo calculado con una simulación hipotética uniforme del ${porcentajeTexto}% sobre la escala de Viña de noviembre-diciembre de 2026. No es una escala futura oficial ni una liquidación oficial.`;
+}
+
 const tarjetaIndemnizacionRapidaViña = crearTarjetaIndemnizacionRapida({
   contenedor: document.getElementById("indemnizacionRapidaMount"),
   calcular: actualizarIndemnizacionRapidaViña,
+  obtenerAclaracionResultado: obtenerAclaracionSimulacionIndemnizacionViña,
   urlCalculadoraTradicional: "indemnizacion-viña.html",
   idPrefix: "vina-indemnizacion-rapida",
 });
+
+const controlesSimulacionParitariaViña = document.getElementById(
+  "controlesSimulacionParitariaVina",
+);
+const botonSiSimularParitariaViña = document.getElementById(
+  "botonSiSimularParitariaVina",
+);
+const botonNoSimularParitariaViña = document.getElementById(
+  "botonNoSimularParitariaVina",
+);
+const campoPorcentajeAumentoViña = document.getElementById(
+  "porcentajeAumentoVina",
+);
+const valorAumentoViña = document.getElementById("valorAumentoVina");
+const botonDisminuirAumentoViña = document.getElementById(
+  "botonDisminuirAumentoVina",
+);
+const botonAumentarAumentoViña = document.getElementById(
+  "botonAumentarAumentoVina",
+);
+
+function actualizarPresentacionAumentoViña() {
+  const porcentaje = Number(campoPorcentajeAumentoViña.value || 0);
+  const porcentajeTexto = formatearPorcentajeParitariaViña(porcentaje);
+
+  valorAumentoViña.textContent = `${porcentajeTexto}%`;
+  campoPorcentajeAumentoViña.setAttribute(
+    "aria-valuetext",
+    `${porcentajeTexto} por ciento`,
+  );
+  botonDisminuirAumentoViña.disabled = porcentaje <= 0;
+  botonAumentarAumentoViña.disabled = porcentaje >= 10;
+}
+
+function invalidarResultadoPorCambioParitariaViña(mensaje) {
+  if (!ultimoResultadoSalarialValido) {
+    return;
+  }
+
+  ultimoResultadoSalarialValido = null;
+  ultimoSueldoComputable = null;
+
+  const mensajePendiente = document.createElement("p");
+  mensajePendiente.className = "simulacion-paritaria__resultado-pendiente";
+  mensajePendiente.setAttribute("role", "status");
+  mensajePendiente.textContent = mensaje;
+
+  const resultadoPDF = document.createElement("div");
+  resultadoPDF.id = "divPDF";
+  resultadoPDF.appendChild(mensajePendiente);
+  document.getElementById("resultado").replaceChildren(resultadoPDF);
+
+  const tarjetaIndemnizacion = document.getElementById(
+    "vina-indemnizacion-rapida-indemnizacion-rapida",
+  );
+  if (tarjetaIndemnizacion) {
+    tarjetaIndemnizacion.hidden = true;
+  }
+}
+
+function ajustarPorcentajeAumentoViña(direccion) {
+  const paso = Number(campoPorcentajeAumentoViña.step) || 0.1;
+  const precision = (String(paso).split(".")[1] || "").length;
+  const escala = 10 ** precision;
+  const valorActual = Number(campoPorcentajeAumentoViña.value || 0);
+  const valorAjustado = Math.max(
+    0,
+    Math.min(
+      10,
+      Math.round((valorActual + direccion * paso) * escala) / escala,
+    ),
+  );
+
+  campoPorcentajeAumentoViña.value = valorAjustado.toFixed(precision);
+  campoPorcentajeAumentoViña.dispatchEvent(
+    new Event("input", { bubbles: true }),
+  );
+}
+
+function cerrarAyudaAumentoViña() {
+  const botonAyuda = document.getElementById("botonAyudaAumentoVina");
+  const ayuda = document.getElementById("ayudaAumentoVina");
+  botonAyuda.setAttribute("aria-expanded", "false");
+  botonAyuda.setAttribute(
+    "aria-label",
+    "Mostrar ayuda sobre el aumento hipotético de Viña",
+  );
+  ayuda.hidden = true;
+}
+
+function elegirOpcionParitariaViña(opcion) {
+  if (opcionParitariaVinaElegida === opcion) {
+    return;
+  }
+
+  const habiaResultado = Boolean(ultimoResultadoSalarialValido);
+  const opcionAnterior = opcionParitariaVinaElegida;
+  const simular = opcion === "si";
+  opcionParitariaVinaElegida = opcion;
+  simulacionParitariaVinaActiva = simular;
+
+  if (!simular || opcionAnterior === "no") {
+    campoPorcentajeAumentoViña.value = "0";
+  }
+
+  controlesSimulacionParitariaViña.hidden = !simular;
+  botonSiSimularParitariaViña.setAttribute(
+    "aria-pressed",
+    String(simular),
+  );
+  botonNoSimularParitariaViña.setAttribute(
+    "aria-pressed",
+    String(!simular),
+  );
+  botonSiSimularParitariaViña.setAttribute(
+    "aria-expanded",
+    String(simular),
+  );
+  botonNoSimularParitariaViña.setAttribute(
+    "aria-expanded",
+    String(simular),
+  );
+  cerrarAyudaAumentoViña();
+  actualizarPresentacionAumentoViña();
+
+  if (habiaResultado) {
+    invalidarResultadoPorCambioParitariaViña(
+      "La opción de paritaria cambió. Volvé a calcular para actualizar el resultado y la indemnización rápida.",
+    );
+  }
+}
+
+configurarControlAyudaViña(
+  document.getElementById("botonAyudaAumentoVina"),
+  document.getElementById("ayudaAumentoVina"),
+  "ayuda sobre el aumento hipotético de Viña",
+);
+botonDisminuirAumentoViña.addEventListener("click", () =>
+  ajustarPorcentajeAumentoViña(-1),
+);
+botonAumentarAumentoViña.addEventListener("click", () =>
+  ajustarPorcentajeAumentoViña(1),
+);
+campoPorcentajeAumentoViña.addEventListener("input", () => {
+  actualizarPresentacionAumentoViña();
+
+  if (
+    ultimoResultadoSalarialValido &&
+    Number(campoPorcentajeAumentoViña.value || 0) !==
+      ultimoResultadoSalarialValido.porcentajeAumento
+  ) {
+    invalidarResultadoPorCambioParitariaViña(
+      "El porcentaje cambió. Volvé a calcular para actualizar el resultado y la indemnización rápida.",
+    );
+  }
+});
+botonSiSimularParitariaViña.addEventListener("click", () =>
+  elegirOpcionParitariaViña("si"),
+);
+botonNoSimularParitariaViña.addEventListener("click", () =>
+  elegirOpcionParitariaViña("no"),
+);
+actualizarPresentacionAumentoViña();
 
 //boton para calcular
 const formulario = document.getElementById("formulario");

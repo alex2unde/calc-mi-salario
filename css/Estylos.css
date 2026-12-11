@@ -15,12 +15,12 @@
   --borde-form: rgba(255, 255, 255, 0.12);
   --tiulo-feriado: #ffff;
   --feriado-tipo: rgb(229 18 39);
-  --tarjeta-feriado: #515151;
+  --tarjeta-feriado: hsl(0, 0%, 32%);
   --fondo-parrafo: #151212;
   --fondo-informacion-legal: #0d0c0c;
   --summary-fondo: #373737;
   --fondo-body: #000000;
-  --fondo-tajeta-legal: #242323;
+  --fondo-tarjeta-legal: #242323;
   --sello-de-agua: #888888 !important;
   --color-boton-rubro: rgb(35, 35, 35);
   --fondo-resultado: rgb(18 18 27 / 80%);
@@ -42,7 +42,7 @@ body.modo-claro {
   --fondo-informacion-legal: #ffffff;
   --summary-fondo: #eeeeee;
   --fondo-body: #ffffff;
-  --fondo-tajeta-legal: #ffffff;
+  --fondo-tarjeta-legal: #ffffff;
   --color-boton-rubro: rgb(140 136 136);
   --fondo-resultado: #ffffff;
 }
@@ -107,7 +107,7 @@ body {
   color: var(--color-texto);
   border-radius: 15px 0px 0px 15px;
   box-shadow: #00000059 2px 2px 6px 0px;
-  background-color: var(--tarjeta-feriado);
+  background-color: var(--fondo-tajeta-legal);
   padding: 10px;
   z-index: 100;
   position: absolute;
@@ -638,8 +638,8 @@ body {
   max-width: 165px;
   justify-content: space-between;
 
-  box-shadow: #000000 0px 4px 10px;
-  background: var(--tarjeta-feriado);
+  box-shadow: #00000096 0px 4px 10px;
+  background: var(--fondo-tarjeta-legal);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
@@ -673,10 +673,9 @@ body {
 
 .dia-nombre {
   font-size: 18px;
-  color: rgb(0, 0, 0);
+  color: var(--color-texto);
   font-weight: bold;
   border-radius: 15px;
-  background: rgb(255, 255, 255);
 
   padding: 3px 8px;
   align-content: center;
@@ -686,11 +685,11 @@ body {
 
 .faltan-dias {
   font-size: 18px;
-  color: rgb(255, 255, 255);
+  color: var(--color-sec1);
   font-weight: bold;
   border-radius: 15px;
   padding: 3px 8px;
-  background: #000000;
+  background: var(--color-texto);
   margin-top: 2px;
   margin-bottom: 0px;
 }
@@ -938,6 +937,56 @@ hr {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 
+.simulacion-paritaria {
+  background-color: var(--fondo-resultado);
+  border: var(--borde-form) 2px solid;
+  border-radius: 10px;
+  box-shadow: #000000 0px 0px 10px;
+  box-sizing: border-box;
+  color: var(--color-texto);
+  margin-bottom: 12px;
+  padding: 16px;
+  width: 100%;
+}
+
+.simulacion-paritaria h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.simulacion-paritaria__opciones {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.simulacion-paritaria__opciones .btnCalc {
+  box-sizing: border-box;
+  font-size: 1rem;
+  margin: 0;
+  min-width: 0;
+  padding: 10px 6px;
+  width: 100%;
+}
+
+.simulacion-paritaria__opciones .btnCalc[aria-pressed="true"] {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+}
+
+.simulacion-paritaria__opciones .btnCalc:focus-visible {
+  outline: 3px solid #ffca28;
+  outline-offset: 3px;
+}
+
+.simulacion-paritaria__resultado-pendiente {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  text-align: center;
+}
+
 .simulacion-aumento {
   display: flex;
   flex-direction: column;
@@ -946,17 +995,116 @@ hr {
   max-width: 360px;
 }
 
-.simulacion-aumento__campo {
+.simulacion-aumento[hidden] {
+  display: none !important;
+}
+
+.simulacion-aumento__valor {
+  color: var(--color-texto);
+  display: block;
+  font-size: clamp(2.5rem, 8vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.simulacion-aumento__controles {
   align-items: center;
-  display: flex;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem 2.25rem;
   gap: 8px;
 }
 
-.bodyCalculadora .items .simulacion-aumento__campo input {
+.bodyCalculadora .items .simulacion-aumento__controles input[type="range"] {
+  appearance: none;
+  background: transparent;
+  border: 0;
   box-sizing: border-box;
-  flex: 1;
+  cursor: pointer;
+  height: 2.5rem;
   min-width: 0;
-  width: auto;
+  padding: 0;
+  width: 100%;
+}
+
+.bodyCalculadora
+  .items
+  .simulacion-aumento__controles
+  input[type="range"]:focus-visible {
+  outline: 3px solid #ffca28;
+  outline-offset: 2px;
+}
+
+.bodyCalculadora
+  .items
+  .simulacion-aumento__controles
+  input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--borde-form);
+  border-radius: 999px;
+  height: 0.55rem;
+}
+
+.bodyCalculadora
+  .items
+  .simulacion-aumento__controles
+  input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  background: #d71930;
+  border: 2px solid var(--color-texto);
+  border-radius: 50%;
+  height: 1.2rem;
+  margin-top: -0.32rem;
+  width: 1.2rem;
+}
+
+.bodyCalculadora
+  .items
+  .simulacion-aumento__controles
+  input[type="range"]::-moz-range-track {
+  background: var(--borde-form);
+  border-radius: 999px;
+  height: 0.55rem;
+}
+
+.bodyCalculadora
+  .items
+  .simulacion-aumento__controles
+  input[type="range"]::-moz-range-thumb {
+  background: #d71930;
+  border: 2px solid var(--color-texto);
+  border-radius: 50%;
+  height: 1rem;
+  width: 1rem;
+}
+
+.simulacion-aumento__boton-ajuste {
+  align-items: center;
+  background-color: var(--cuadro-selecInput);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: var(--color-texto);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  height: 2.75rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  touch-action: manipulation;
+  width: 2.75rem;
+}
+
+.simulacion-aumento__boton-ajuste:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.simulacion-aumento__boton-ajuste:focus-visible {
+  outline: 3px solid #ffca28;
+  outline-offset: 3px;
 }
 
 .simulacion-aumento__boton-ayuda {
@@ -2310,11 +2458,16 @@ summary ::hover {
   display: none;
 }
 
+h2 {
+  font-size: 1.1rem;
+}
+
 h3 {
   font-size: 20px;
   color: var(--color-texto);
   text-align: center;
   background: #ffffff00;
+  margin-bottom: 5px;
 }
 
 .principal-indemnizacion-contrato {
@@ -2509,7 +2662,7 @@ h3 {
       rgb(196 188 188 / 29%) 100%
     );
     backdrop-filter: blur(15px);
-    box-shadow: #000000 0px 0px 10px;
+    box-shadow: #00000096 0px 4px 10px;
     font-family: "verdana";
   }
   .nav {
@@ -2549,12 +2702,12 @@ h3 {
   }
 
   .p-actualizacion {
-    border-radius: 25px 0px 0px 25px;
+    border-radius: 25px;
     box-shadow: #00000059 2px 2px 6px 0px;
-    background-color: var(--fondo-tajeta-legal);
-
+    background-color: var(--fondo-tarjeta-legal);
     margin-right: 10px;
     right: 0px;
+    border: var(--borde-form) 2px solid;
   }
 
   /* main */
@@ -2615,7 +2768,7 @@ h3 {
   }
 
   .parrafoSec1 {
-    background-color: #242323;
+    background-color: var(--fondo-tarjeta-legal);
     color: var(--color-texto);
 
     margin-top: 0px;
@@ -2699,7 +2852,7 @@ h3 {
     color: #ffffff;
   }
 
-  /* ------------espacio para la ad-sense -----------------------*/
+  /* ------------espacio para ad-sense -----------------------*/
   .div-publicidad {
     width: 100%;
     min-height: 280px;
@@ -2939,11 +3092,9 @@ h3 {
     text-align: center;
     font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
 
-    margin-top: 10px;
     align-content: center;
   }
   .feriado-nombre {
-    margin-top: 10px;
     align-content: center;
 
     font-size: 14px;
@@ -2953,11 +3104,9 @@ h3 {
     font-size: 18px;
     font-weight: bold;
     color: var(--feriado-tipo);
-    background-color: black;
     border-radius: 15px;
 
     align-content: center;
-    margin-top: 5px;
     text-align: center;
     padding: 1px;
   }
@@ -2966,8 +3115,7 @@ h3 {
     flex-direction: row;
     min-width: 100%;
 
-    background: #5151512b;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: var(--borde-form) 2px solid;
     border-radius: 10px;
     padding: 5px;
   }
@@ -3229,7 +3377,6 @@ h3 {
     margin-bottom: 0%;
     padding-top: 0%;
     gap: 10px;
-    width: 100%;
   }
 
   .br-sec {

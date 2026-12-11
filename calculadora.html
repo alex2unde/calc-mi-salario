@@ -294,18 +294,84 @@
 
     <main class="principal">
       <form class="items" id="formulario">
-        <div class="simulacion-aumento">
-          <label for="porcentajeAumentoBGA">Aumento hipotético (%)</label>
-          <div class="simulacion-aumento__campo">
+        <section
+          class="simulacion-paritaria no-pdf"
+          aria-labelledby="preguntaSimulacionBGA"
+        >
+          <h3 id="preguntaSimulacionBGA">¿Simular paritaria?</h3>
+          <div
+            class="simulacion-paritaria__opciones"
+            role="group"
+            aria-label="Opción de simulación paritaria"
+          >
+            <button
+              class="btnCalc"
+              id="botonSiSimularParitariaBGA"
+              type="button"
+              aria-controls="controlesSimulacionBGA"
+              aria-expanded="false"
+              aria-pressed="false"
+            >
+              Sí
+            </button>
+            <button
+              class="btnCalc"
+              id="botonNoSimularParitariaBGA"
+              type="button"
+              aria-controls="controlesSimulacionBGA"
+              aria-expanded="false"
+              aria-pressed="false"
+            >
+              No
+            </button>
+          </div>
+        </section>
+
+        <div
+          class="simulacion-aumento no-pdf"
+          id="controlesSimulacionBGA"
+          aria-labelledby="etiquetaAumentoHipoteticoBGA"
+          hidden
+        >
+          <label id="etiquetaAumentoHipoteticoBGA" for="porcentajeAumentoBGA">
+            Aumento hipotético (%)
+          </label>
+          <output
+            class="simulacion-aumento__valor"
+            id="valorAumentoBGA"
+            for="porcentajeAumentoBGA"
+            aria-hidden="true"
+          >
+            0,0%
+          </output>
+          <div class="simulacion-aumento__controles no-pdf">
+            <button
+              class="simulacion-aumento__boton-ajuste"
+              id="botonDisminuirAumentoBGA"
+              type="button"
+              aria-label="Disminuir el aumento en 0,1 puntos porcentuales"
+              disabled
+            >
+              −
+            </button>
             <input
-              type="number"
+              type="range"
               id="porcentajeAumentoBGA"
               name="porcentajeAumentoBGA"
               min="0"
-              step="any"
+              max="10"
+              step="0.1"
               value="0"
-              inputmode="decimal"
+              aria-valuetext="0,0 por ciento"
             />
+            <button
+              class="simulacion-aumento__boton-ajuste"
+              id="botonAumentarAumentoBGA"
+              type="button"
+              aria-label="Aumentar el aumento en 0,1 puntos porcentuales"
+            >
+              +
+            </button>
             <button
               class="simulacion-aumento__boton-ayuda no-pdf"
               id="botonAyudaAumentoBGA"
@@ -346,7 +412,7 @@
               />
             </g>
           </svg>
-          <small>Bodega / Fraccionamiento </small>
+          <h2>Bodega / Fraccionamiento</h2>
         </div>
         <hr />
 

@@ -215,7 +215,8 @@
           <path
             transform="translate(0,0)"
             fill="rgb(254,254,254)"
-            d="M 1156.17 774.421 C 1160.22 772.925 1164.7 774.999 1166.18 779.047 C 1167.66 783.095 1165.57 787.574 1161.51 789.036 C 1157.48 790.49 1153.04 788.412 1151.57 784.388 C 1150.1 780.364 1152.16 775.909 1156.17 774.421 z"
+            d="M 1156.17 774.421 C 1160.22 772.925
+             1164.7 774.999 1166.18 779.047 C 1167.66 783.095 1165.57 787.574 1161.51 789.036 C 1157.48 790.49 1153.04 788.412 1151.57 784.388 C 1150.1 780.364 1152.16 775.909 1156.17 774.421 z"
           /></svg
       ></a>
 
@@ -285,11 +286,116 @@
 
     <!-- cartel de actualizacion con fecha -->
     <div>
-      <p class="p-actualizacion">✔ Noviembre - Diciembre</p>
+      <p class="p-actualizacion">Noviembre - Diciembre</p>
     </div>
 
     <main class="principal">
       <form class="items" id="formulario">
+        <section
+          class="simulacion-paritaria no-pdf"
+          aria-labelledby="preguntaSimulacionParitariaVina"
+        >
+          <h2 id="preguntaSimulacionParitariaVina">¿Simular paritaria?</h2>
+          <div
+            class="simulacion-paritaria__opciones"
+            role="group"
+            aria-label="Opción de simulación paritaria de Viña"
+          >
+            <button
+              class="btnCalc"
+              id="botonSiSimularParitariaVina"
+              type="button"
+              aria-controls="controlesSimulacionParitariaVina"
+              aria-expanded="false"
+              aria-pressed="false"
+            >
+              Sí
+            </button>
+            <button
+              class="btnCalc"
+              id="botonNoSimularParitariaVina"
+              type="button"
+              aria-controls="controlesSimulacionParitariaVina"
+              aria-expanded="false"
+              aria-pressed="false"
+            >
+              No
+            </button>
+          </div>
+        </section>
+
+        <div
+          class="simulacion-aumento no-pdf"
+          id="controlesSimulacionParitariaVina"
+          aria-labelledby="etiquetaAumentoHipoteticoVina"
+          hidden
+        >
+          <label id="etiquetaAumentoHipoteticoVina" for="porcentajeAumentoVina">
+            Aumento hipotético (%)
+          </label>
+          <output
+            class="simulacion-aumento__valor"
+            id="valorAumentoVina"
+            for="porcentajeAumentoVina"
+            aria-hidden="true"
+          >
+            0,0%
+          </output>
+          <div class="simulacion-aumento__controles no-pdf">
+            <button
+              class="simulacion-aumento__boton-ajuste"
+              id="botonDisminuirAumentoVina"
+              type="button"
+              aria-label="Disminuir el aumento en 0,1 puntos porcentuales"
+              disabled
+            >
+              −
+            </button>
+            <input
+              type="range"
+              id="porcentajeAumentoVina"
+              name="porcentajeAumentoVina"
+              min="0"
+              max="10"
+              step="0.1"
+              value="0"
+              aria-valuetext="0,0 por ciento"
+            />
+            <button
+              class="simulacion-aumento__boton-ajuste"
+              id="botonAumentarAumentoVina"
+              type="button"
+              aria-label="Aumentar el aumento en 0,1 puntos porcentuales"
+            >
+              +
+            </button>
+            <button
+              class="simulacion-aumento__boton-ayuda no-pdf"
+              id="botonAyudaAumentoVina"
+              type="button"
+              aria-label="Mostrar ayuda sobre el aumento hipotético de Viña"
+              aria-expanded="false"
+              aria-controls="ayudaAumentoVina"
+            >
+              ?
+            </button>
+          </div>
+          <small id="ayudaAumentoVina" hidden>
+            Es un escenario hipotético uniforme sobre los importes de la escala
+            de Viña cargada; no representa una escala futura oficial. Abarca los
+            básicos de las seis categorías —incluidos Encargado y Capataz—, el
+            premio de asistencia, la asignación no remunerativa, el refrigerio y
+            el sepelio, que se conserva como descuento. Se recalculan
+            antigüedad, valores diarios y horarios, horas extras y descuentos
+            derivados. En temporarios, asignación y refrigerio se aumentan antes
+            del prorrateo. Se conserva la lógica actual de suspensiones; en
+            temporarios, el importe de suspensión calculado no se refleja en el
+            descuento final. Se mantienen las tasas actuales: el aporte sindical
+            del 2% no se reemplaza por el aporte solidario del 1,5%; OSPAV
+            patronal no integra el cálculo.
+          </small>
+        </div>
+
         <div class="top-form">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -349,7 +455,7 @@
             id="temporario"
             value="1"
           >
-            Temporario/jornalero
+            Temporario/jornal
           </button>
 
           <button
@@ -386,6 +492,7 @@
         <div class="labelsIndem">
           <label class="cat" for="opcionesCat-viña">
             <span for="opcionesAnt">Categoría</span>
+            <!-- Escala CCT 154/91, noviembre-diciembre de 2026. Fuente: Vina_2026-11y12.pdf. -->
             <select id="opcionesCat-viña" required>
               <option value="491807">Obrero Común</option>
               <option value="516398">Obrero especializado</option>
@@ -395,8 +502,8 @@
               </option>
               <option value="590169">Parraleros/ Injertador</option>
               <option value="614759">Mecanico</option>
-              <option value="619006">Encargado</option>
-              <option value="642814">Capataz</option>
+              <option value="639350">Encargado</option>
+              <option value="663940">Capataz</option>
             </select>
           </label>
         </div>

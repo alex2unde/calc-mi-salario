@@ -40,6 +40,9 @@ import {
 
 montarNavegacionInferior();
 
+let simulacionParitariaActiva = false;
+let opcionParitariaElegida = null;
+
 function configurarControlAyuda(boton, explicacion, etiqueta) {
   boton.addEventListener("click", () => {
     const estabaAbierto = boton.getAttribute("aria-expanded") === "true";
@@ -106,9 +109,9 @@ function capturaValores() {
   const selectAntiguedad = Number(document.getElementById("opcionesAnt").value);
   const inpAnticipo = Number(document.getElementById("anticipo").value || 0);
   const dineroEnNegro = Number(document.getElementById("enNegro").value || 0);
-  const porcentajeAumento = Number(
-    document.getElementById("porcentajeAumentoBGA").value || 0,
-  );
+  const porcentajeAumento = simulacionParitariaActiva
+    ? Number(document.getElementById("porcentajeAumentoBGA").value || 0)
+    : 0;
 
   return {
     numeroMes,
@@ -795,6 +798,61 @@ function imprimirResultado(resultado) {
 let ultimoResultadoSalarial = null;
 
 const campoPorcentajeAumento = document.getElementById("porcentajeAumentoBGA");
+const valorAumentoBGA = document.getElementById("valorAumentoBGA");
+const botonDisminuirAumentoBGA = document.getElementById(
+  "botonDisminuirAumentoBGA",
+);
+const botonAumentarAumentoBGA = document.getElementById(
+  "botonAumentarAumentoBGA",
+);
+const formatoAumentoBGA = new Intl.NumberFormat("es-AR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+function actualizarPresentacionAumento() {
+  const porcentaje = Number(campoPorcentajeAumento.value || 0);
+  const porcentajeTexto = formatoAumentoBGA.format(porcentaje);
+
+  valorAumentoBGA.textContent = `${porcentajeTexto}%`;
+  campoPorcentajeAumento.setAttribute(
+    "aria-valuetext",
+    `${porcentajeTexto} por ciento`,
+  );
+  botonDisminuirAumentoBGA.disabled =
+    porcentaje <= Number(campoPorcentajeAumento.min);
+  botonAumentarAumentoBGA.disabled =
+    porcentaje >= Number(campoPorcentajeAumento.max);
+}
+
+function ajustarPorcentajeAumento(direccion) {
+  const paso = Number(campoPorcentajeAumento.step) || 0.1;
+  const precision = (String(paso).split(".")[1] || "").length;
+  const escala = 10 ** precision;
+  const valorActual = Number(campoPorcentajeAumento.value || 0);
+  const valorAjustado = Math.max(
+    Number(campoPorcentajeAumento.min),
+    Math.min(
+      Number(campoPorcentajeAumento.max),
+      Math.round((valorActual + direccion * paso) * escala) / escala,
+    ),
+  );
+
+  campoPorcentajeAumento.value = valorAjustado.toFixed(precision);
+  campoPorcentajeAumento.dispatchEvent(
+    new Event("input", { bubbles: true }),
+  );
+}
+
+botonDisminuirAumentoBGA.addEventListener("click", () =>
+  ajustarPorcentajeAumento(-1),
+);
+botonAumentarAumentoBGA.addEventListener("click", () =>
+  ajustarPorcentajeAumento(1),
+);
+campoPorcentajeAumento.addEventListener("input", actualizarPresentacionAumento);
+actualizarPresentacionAumento();
+
 campoPorcentajeAumento.addEventListener("input", () => {
   const aviso = document.getElementById("avisoSimulacionResultado");
   if (!aviso || !ultimoResultadoSalarial) {
@@ -868,6 +926,91 @@ const tarjetaIndemnizacionRapida = crearTarjetaIndemnizacionRapida({
   urlCalculadoraTradicional: "indemnizacion.html",
   idPrefix: "bodega-indemnizacion-rapida",
 });
+
+const controlesSimulacionBGA = document.getElementById(
+  "controlesSimulacionBGA",
+);
+const botonSiSimularParitariaBGA = document.getElementById(
+  "botonSiSimularParitariaBGA",
+);
+const botonNoSimularParitariaBGA = document.getElementById(
+  "botonNoSimularParitariaBGA",
+);
+
+function invalidarResultadoPorCambioParitaria() {
+  if (!ultimoResultadoSalarial) {
+    return;
+  }
+
+  const mensaje = document.createElement("p");
+  mensaje.className = "simulacion-paritaria__resultado-pendiente";
+  mensaje.setAttribute("role", "status");
+  mensaje.textContent =
+    "La opción de paritaria cambió. Volvé a calcular para actualizar el resultado.";
+  const resultadoPDF = document.createElement("div");
+  resultadoPDF.id = "divPDF";
+  resultadoPDF.appendChild(mensaje);
+  document.getElementById("resultado").replaceChildren(resultadoPDF);
+}
+
+function elegirOpcionParitaria(opcion) {
+  if (opcionParitariaElegida === opcion) {
+    return;
+  }
+
+  const opcionAnterior = opcionParitariaElegida;
+  const simular = opcion === "si";
+  const habiaResultado = Boolean(ultimoResultadoSalarial);
+  opcionParitariaElegida = opcion;
+  simulacionParitariaActiva = simular;
+
+  if (!simular || opcionAnterior === "no") {
+    campoPorcentajeAumento.value = "0";
+    campoPorcentajeAumento.dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
+  }
+
+  controlesSimulacionBGA.hidden = !simular;
+  botonSiSimularParitariaBGA.setAttribute(
+    "aria-pressed",
+    String(simular),
+  );
+  botonNoSimularParitariaBGA.setAttribute(
+    "aria-pressed",
+    String(!simular),
+  );
+  botonSiSimularParitariaBGA.setAttribute(
+    "aria-expanded",
+    String(simular),
+  );
+  botonNoSimularParitariaBGA.setAttribute(
+    "aria-expanded",
+    String(simular),
+  );
+
+  if (!simular) {
+    const botonAyuda = document.getElementById("botonAyudaAumentoBGA");
+    const ayuda = document.getElementById("ayudaAumentoBGA");
+    botonAyuda.setAttribute("aria-expanded", "false");
+    botonAyuda.setAttribute(
+      "aria-label",
+      "Mostrar ayuda sobre el aumento hipotético",
+    );
+    ayuda.hidden = true;
+  }
+
+  if (habiaResultado) {
+    invalidarResultadoPorCambioParitaria();
+  }
+}
+
+botonSiSimularParitariaBGA.addEventListener("click", () =>
+  elegirOpcionParitaria("si"),
+);
+botonNoSimularParitariaBGA.addEventListener("click", () =>
+  elegirOpcionParitaria("no"),
+);
 
 //boton para calcular
 const formulario = document.getElementById("formulario");

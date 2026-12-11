@@ -124,6 +124,8 @@ export const MENSAJES_ANTIGUEDAD_VINA = {
   10: "mas de 30 años",
 };
 
+// Escala CCT 154/91, noviembre-diciembre de 2026.
+// Fuente: Vina_2026-11y12.pdf. Estos tres importes coinciden con la escala.
 // suma mensual no remunerativa
 export const ASIGNACION_VINA = 211688;
 // valor mensual por refrigerio
